@@ -18,7 +18,12 @@ if errorlevel 1 (
 )
 
 ".runtime\Scripts\python.exe" desktop.py
-if errorlevel 1 goto :fail
+if errorlevel 1 (
+  echo.
+  echo SWARM has stopped. If you did not stop it, read the messages above or docs\TROUBLESHOOTING.md.
+  pause
+  exit /b 1
+)
 exit /b 0
 
 :fail

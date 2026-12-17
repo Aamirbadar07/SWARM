@@ -46,7 +46,7 @@ Unit tests use a temporary SQLite database and force `SWARM_MODE=local`, so they
 | T-15 | Windows launchers | Start healthy, stop only SWARM, no-op when stopped | START → healthy; STOP stopped SWARM's process, then reported none running | PASS | `START-SWARM.cmd`, `STOP-SWARM.cmd` |
 | T-16 | Doctor | Ready / clear failures | Ready, plus port-in-use detection | PASS | `scripts/doctor.py` |
 | T-17 | Packager secret scan | Refuses planted fake key, writes nothing | Refused, no archive | PASS | negative test |
-| T-18 | Packaged ZIP | Extract → setup → start → e2e | See [PROJECT_AUDIT.md](PROJECT_AUDIT.md#5-verification-results) | see audit | — |
+| T-18 | Packaged ZIP | Extract → setup → start → tests → e2e → stop | New folder: setup 92 s, health ok (local), 51/51 tests, 12/12 browser checks, stop.py stopped only that server | PASS | [PROJECT_AUDIT.md §5](PROJECT_AUDIT.md#5-verification-results) |
 | T-19 | Live OpenRouter Free | Correct interpretation | 1/7 then 4/7 answered correctly by the model; safe fallback every time | FAIL (quality), PASS (safety) | [AI_AGENTS.md](AI_AGENTS.md) |
 | T-20 | Live Gemini / NVIDIA | — | No credentials available | BLOCKED | — |
 | T-21 | Docker image build and run | Healthy container | Docker Desktop engine would not start on this PC | BLOCKED | `docker info` failed |
