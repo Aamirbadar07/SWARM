@@ -263,6 +263,33 @@ class Flow(unittest.TestCase):
             self.assertEqual(self.post(a=a).status_code, 409)
             self.send("")
 
+    def test_reads_proceed_while_a_writer_holds_the_lock(self):
+        # Reads used to take the write lock themselves, so they stalled for the
+        # SQLite busy timeout and then failed while a checkout was in progress.
+        with db.connect() as writer:
+            writer.exec_driver_sql("BEGIN IMMEDIATE")
+            started = time.monotonic()
+            for url in (
+                self.url,
+                "/api/merchants?id=" + self.id,
+                "/api/runs/" + self.id + "/events?run=" + self.d["run"],
+            ):
+                self.assertEqual(self.c.get(url).status_code, 200)
+            self.assertLess(time.monotonic() - started, 2)
+            writer.rollback()
+
+    def test_security_headers_and_health(self):
+        res = self.c.get("/api/health")
+        self.assertEqual(res.json()["database"], "ok")
+        for header in (
+            "X-Content-Type-Options",
+            "Referrer-Policy",
+            "Content-Security-Policy",
+            "X-Frame-Options",
+        ):
+            self.assertIn(header, res.headers)
+        self.assertIn("frame-ancestors 'none'", res.headers["Content-Security-Policy"])
+
     def test_events(self):
         s = self.c.get(
             "/api/runs/" + self.id + "/events?run=" + self.d["run"],

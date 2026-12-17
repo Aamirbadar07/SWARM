@@ -22,8 +22,11 @@ def parse(text, prev):
     t = text.lower().strip()
     if not t:
         return r
+    # Word boundaries matter: an unanchored "nuts?" used to reject "30 minutes".
     if re.search(
-        r"\d+\s*k\b|\d+\s*(snacks|drinks|beverages|desserts)|vegan|gluten|allerg|sugar.free|kosher|jain|non.?veg|nuts?|tomorrow|yesterday|chicken|dairy|pizza|\d+\.\d+|each of|per person|ignore|instead of|without",
+        r"\d+\s*k\b|\d+\s*(?:snacks|drinks|beverages|desserts)\b|\d+\.\d+|"
+        r"\b(?:vegan|gluten|allerg\w*|sugar.free|kosher|jain|non.?veg|(?:pea)?nuts?|"
+        r"tomorrow|yesterday|chicken|dairy|pizza|each of|per person|ignore|instead of|without)\b",
         t,
     ):
         raise ValueError(
@@ -38,7 +41,7 @@ def parse(text, prev):
         t,
     ) or re.search(r"(\d[\d,]*)\s*(?:rupees|inr|₹)", t)
     time = re.search(
-        r"(?:before|by|deadline(?: to)?)\s*(\d{1,2})(?::(\d\d))?\s*(am|pm)?", t
+        r"\b(?:before|by|deadline(?: to)?)\s*(\d{1,2})(?::(\d\d))?\s*(am|pm)?", t
     )
     if count:
         r["people"] = int(count[1])

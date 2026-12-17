@@ -7,6 +7,7 @@ import re
 from time import monotonic
 
 import httpx
+from pydantic import ValidationError
 
 from backend.engine import Request, parse
 from backend.live import Answer, extract
@@ -108,11 +109,17 @@ async def chat(message, prev, *, nvidia, backup=False):
         )
         res.raise_for_status()
         answer = Answer.model_validate_json(
-            res.json()["choices"][0]["message"]["content"]
+            unwrap(res.json()["choices"][0]["message"]["content"])
         )
         if answer.request is None:
             raise Clarify
         return answer.request.model_dump()
+
+
+def unwrap(content):
+    """Free models often wrap JSON in Markdown fences or add a sentence around it."""
+    match = re.search(r"\{.*\}", content or "", re.DOTALL)
+    return match[0] if match else (content or "")
 
 
 def failure_reason(code, exc):
@@ -121,6 +128,8 @@ def failure_reason(code, exc):
         return "timed out"
     if isinstance(exc, httpx.TransportError):
         return "network error"
+    if isinstance(exc, (ValidationError, KeyError, IndexError, TypeError)):
+        return "invalid response"
     return {
         400: "request rejected (400)",
         401: "authentication failed (401)",

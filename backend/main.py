@@ -28,6 +28,9 @@ local = os.getenv("SWARM_DEPLOYED", "0") != "1"
 mode = os.getenv("SWARM_MODE", "local")
 app = FastAPI(title="SWARM sandbox", version="1.0")
 with db.begin() as conn:
+    if db.dialect.name == "sqlite":
+        # WAL lets readers proceed while a checkout or plan holds the write lock.
+        conn.exec_driver_sql("PRAGMA journal_mode=WAL")
     conn.exec_driver_sql(
         "CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, owner TEXT, data TEXT)"
     )
@@ -65,7 +68,28 @@ async def guard(req: HTTP, call_next):
         "no-store" if req.url.path.startswith("/api") else "no-cache"
     )
     res.headers["X-Frame-Options"] = "DENY"
+    res.headers["X-Content-Type-Options"] = "nosniff"
+    res.headers["Referrer-Policy"] = "no-referrer"
+    # The static Next.js export bootstraps with inline scripts, hence 'unsafe-inline'.
+    # Everything else, including fetch targets, is restricted to this origin.
+    res.headers["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; "
+        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    )
     return res
+
+
+def load(owner, id):
+    """Read-only fetch. Never takes the write lock."""
+    with db.connect() as c:
+        row = c.execute(
+            text("SELECT data FROM sessions WHERE id=:i AND owner=:o"),
+            {"i": id, "o": owner},
+        ).scalar()
+    if not row:
+        fail("Session unavailable", 404)
+    return json.loads(row)
 
 
 @contextmanager
@@ -117,10 +141,16 @@ def event(d, agent, message):
 
 @app.get("/api/health")
 def health():
+    try:
+        with db.connect() as c:
+            c.exec_driver_sql("SELECT 1")
+    except Exception:  # noqa: BLE001 - report state only, never driver details
+        return JSONResponse({"sandbox": True, "database": "unavailable"}, 503)
     return {
         "mode": mode,
         "controls": local,
         "sandbox": True,
+        "database": "ok",
         "providers": enabled() if mode == "auto" else [],
     }
 
@@ -167,22 +197,28 @@ def history(req: HTTP):
         }
         for d in sorted(data, key=lambda x: -x["updated"])
         if d["messages"]
-    ]
+    ][:50]
+
+
+def stale(d):
+    return d["status"] == "planning" and time.time() - d["updated"] > 60
 
 
 @app.get("/api/sessions/{id}")
 def read(req: HTTP, id: str):
-    with edit(req.state.owner, id) as d:
-        d["mode"] = mode
-        if d["status"] == "planning" and time.time() - d["updated"] > 60:
-            # Supersede the interrupted run so late completions cannot write back.
-            d["rev"] += 1
-            d.update(
-                status="needs clarification",
-                error="Planning was interrupted. Your previous details are saved. Select Edit to review your budget and recalculate.",
-            )
-            event(d, "Coordinator", "Interrupted run recovered")
-        return d
+    d = load(req.state.owner, id)
+    if stale(d):
+        with edit(req.state.owner, id) as d:
+            if stale(d):  # re-check under the lock; another request may have won
+                # Supersede the interrupted run so late completions cannot write back.
+                d["rev"] += 1
+                d.update(
+                    status="needs clarification",
+                    error="Planning was interrupted. Your previous details are saved. Select Edit to review your budget and recalculate.",
+                )
+                event(d, "Coordinator", "Interrupted run recovered")
+    d["mode"] = mode
+    return d
 
 
 @app.get("/api/merchants")
@@ -360,8 +396,7 @@ async def stream(req: HTTP, id: str, run: str, last_event_id: int = Header(0)):
     async def emit():
         cursor = last_event_id
         for _ in range(500):
-            with edit(owner, id) as d:
-                pass
+            d = load(owner, id)
             if d["run"] != run:
                 break
             for e in d["events"][cursor:]:
