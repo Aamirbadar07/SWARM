@@ -1,0 +1,16 @@
+**
+!backend/
+!backend/*.py
+!merchants/
+!merchants/*.py
+!shared/
+!shared/ucp/
+!shared/ucp/*.json
+!frontend/
+!frontend/app/
+!frontend/app/*
+!frontend/*.json
+!frontend/*.mjs
+!frontend/next-env.d.ts
+!start.py
+!requirements.lock
