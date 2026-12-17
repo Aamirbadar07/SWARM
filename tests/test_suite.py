@@ -58,7 +58,7 @@ class Logic(unittest.TestCase):
         p = quote(Request(**req), books)
         self.assertEqual(p["total"], 435000)
         self.assertEqual(
-            sum(l["qty"] for l in p["lines"] if l["category"] == "snack"), 50
+            sum(line["qty"] for line in p["lines"] if line["category"] == "snack"), 50
         )
 
     def test_bad_model_output(self):
@@ -82,7 +82,9 @@ class Logic(unittest.TestCase):
                     item.update(stock=rng.randint(0, 3), price=rng.randint(1, 1000))
             offers = []
             for keys in itertools.product("ABC", repeat=4):
-                lines = list(zip(keys, ["snack", "snack", "dessert", "dessert"]))
+                lines = list(
+                    zip(keys, ["snack", "snack", "dessert", "dessert"], strict=True)
+                )
                 if all(
                     lines.count((k, c)) <= b[k]["items"][c]["stock"] for k, c in lines
                 ):

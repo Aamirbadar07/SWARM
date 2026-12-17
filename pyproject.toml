@@ -1,0 +1,23 @@
+# Tool configuration only. Dependencies are pinned in requirements.lock
+# (runtime) and requirements-dev.txt (tests, lint, browser checks).
+[project]
+name = "swarm"
+version = "1.1.0"
+description = "Sandbox multi-merchant procurement assistant with an exact cost optimiser"
+requires-python = ">=3.12"
+
+[tool.ruff]
+target-version = "py312"
+extend-exclude = [".runtime", "frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "BLE", "S"]
+ignore = [
+  "E501", # the formatter owns line length
+  "E402", # tests configure the environment before importing the app
+  "S101", # asserts are used in tests and build scripts
+  "S104", # 0.0.0.0 only when SWARM_DEPLOYED=1, documented
+  "S311", # seeded RNG for reproducible test catalogues
+  "S603", "S607", # scripts call git/npm/taskkill with fixed arguments
+  "S608", # the only concatenated SQL appends a constant FOR UPDATE
+]

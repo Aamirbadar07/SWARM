@@ -62,7 +62,9 @@ def parse(text, prev):
     cats = [
         k
         for k, s in zip(
-            ITEMS, ["snack|samosa", "drink|beverage|cooler", "dessert|brownie"]
+            ITEMS,
+            ["snack|samosa", "drink|beverage|cooler", "dessert|brownie"],
+            strict=True,
         )
         if re.search(s, t)
     ]
@@ -111,13 +113,13 @@ def quote(r, books):
                     break
             if left:
                 return None
-        used = sorted({l["merchant"] for l in lines})
+        used = sorted({line["merchant"] for line in lines})
         fees = sum(books[k]["fee"] for k in used)
         return {
             "lines": lines,
             "used": used,
             "fees": fees,
-            "total": fees + sum(l["price"] * l["qty"] for l in lines),
+            "total": fees + sum(line["price"] * line["qty"] for line in lines),
             "eta": max(books[k]["eta"] for k in used),
         }
 
@@ -144,7 +146,7 @@ def quote(r, books):
             p["total"],
             len(p["used"]),
             p["eta"],
-            [l["sku"] for l in p["lines"]],
+            [line["sku"] for line in p["lines"]],
         ),
     )
     best["singles"] = {k: v and v["total"] for k, v in singles.items()}

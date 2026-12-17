@@ -48,7 +48,7 @@ def run():
         sys.exit(
             "Incomplete SWARM folder. Missing "
             + ", ".join(missing)
-            + ". Extract the entire SWARM-Windows.zip into a fresh folder."
+            + ". Run SETUP-SWARM.cmd, or extract the full release ZIP again."
         )
     from dotenv import load_dotenv
 

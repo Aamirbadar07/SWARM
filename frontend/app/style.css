@@ -507,3 +507,11 @@ fieldset {
     opacity: 1 !important;
   }
 }
+:focus-visible {
+  outline: 3px solid #2f7d65;
+  outline-offset: 2px;
+}
+aside :focus-visible,
+.summary :focus-visible {
+  outline-color: #d9f99d;
+}

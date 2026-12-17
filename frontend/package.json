@@ -1,27 +1,28 @@
 {
-  "name": "frontend",
+  "name": "swarm-frontend",
   "version": "1.0.0",
-  "description": "",
+  "description": "Static Next.js UI for the SWARM procurement sandbox",
   "scripts": {
     "build": "next build --webpack",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "format": "prettier --write app",
+    "format:check": "prettier --check app"
   },
-  "keywords": [],
   "dependencies": {
-    "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
     "lucide-react": "^1.94.0",
-    "motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
+    "react-dom": "^19.3.1"
   },
   "private": true,
   "devDependencies": {
-    "prettier": "^3.10.3"
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }

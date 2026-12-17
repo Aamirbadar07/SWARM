@@ -376,7 +376,7 @@ async def plan(owner, id, rev, x):
                     + ", ".join(str(i["loc"][0]) for i in e.errors() if i["loc"])
                     + ". Complete the request using Edit."
                 )
-            elif type(e) == ValueError:
+            elif type(e) is ValueError:
                 msg = str(e)[:220]
             else:
                 msg = "Planner unavailable. Check server configuration and retry."
@@ -464,7 +464,7 @@ def checkout(
         receipts = {}
         for k in d["plan"]["used"]:
             MerchantAdapter(k, d["books"][k]).reserve(
-                [l for l in d["plan"]["lines"] if l["merchant"] == k]
+                [line for line in d["plan"]["lines"] if line["merchant"] == k]
             )
             receipts[k] = k + "-" + uid()[:10].upper()
             if d.get("fault"):

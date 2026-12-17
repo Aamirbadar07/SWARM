@@ -24,18 +24,22 @@ def checkout_validator():
 def export(d, k):
     plan = d["plan"]
     lines = []
-    for l in plan["lines"]:
-        if l["merchant"] != k:
+    for line in plan["lines"]:
+        if line["merchant"] != k:
             continue
         lines.append(
             {
-                "id": l["sku"],
-                "item": {"id": l["sku"], "title": l["name"], "price": l["price"]},
-                "quantity": l["qty"],
-                "totals": [{"type": "total", "amount": l["price"] * l["qty"]}],
+                "id": line["sku"],
+                "item": {
+                    "id": line["sku"],
+                    "title": line["name"],
+                    "price": line["price"],
+                },
+                "quantity": line["qty"],
+                "totals": [{"type": "total", "amount": line["price"] * line["qty"]}],
             }
         )
-    subtotal = sum(l["totals"][0]["amount"] for l in lines)
+    subtotal = sum(line["totals"][0]["amount"] for line in lines)
     fee = d["books"][k]["fee"]
     result = {
         "ucp": {"version": "2026-01-23", "payment_handlers": {}},

@@ -21,7 +21,6 @@ import {
   SquarePen,
   PackageCheck,
 } from "lucide-react";
-import { motion } from "motion/react";
 type Input = {
   people: number;
   budget: number;
@@ -87,25 +86,35 @@ const defaults = {
   vegetarian: true,
 };
 async function api(path: string, payload?: object, key?: string) {
-  const res = await fetch(
-    "/api/" + path,
-    payload
-      ? {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(key ? { "Idempotency-Key": key } : {}),
-          },
-          body: JSON.stringify(payload),
-        }
-      : {},
-  );
-  const body = await res.json();
+  let res: Response;
+  try {
+    res = await fetch(
+      "/api/" + path,
+      payload
+        ? {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(key ? { "Idempotency-Key": key } : {}),
+            },
+            body: JSON.stringify(payload),
+          }
+        : {},
+    );
+  } catch {
+    throw Error(
+      "Cannot reach the SWARM server. Check that its window is still open, then retry.",
+    );
+  }
+  // A proxy or crash page may not be JSON; never surface a parser error to the user.
+  const body = await res.json().catch(() => null);
   if (!res.ok)
     throw Error(
-      typeof body.detail === "string"
+      typeof body?.detail === "string"
         ? body.detail
-        : "Check the input values and try again.",
+        : res.status >= 500
+          ? "The server hit an unexpected error. Retry, or restart SWARM."
+          : "Check the input values and try again.",
     );
   return body;
 }
@@ -171,29 +180,29 @@ function Food({ c }: { c: string }) {
   );
 }
 export default function Home() {
-  const [d, set] = useState<Data>(),
-    [busy, lock] = useState(false),
-    [msg, type] = useState(""),
-    [err, warn] = useState(""),
-    [tab, open] = useState(""),
-    [past, history] = useState<(Data & { total: number })[]>([]),
-    [form, edit] = useState<Input>(defaults),
-    [nav, menu] = useState(false);
+  const [d, setSession] = useState<Data>(),
+    [busy, setBusy] = useState(false),
+    [msg, setMsg] = useState(""),
+    [err, setErr] = useState(""),
+    [tab, setTab] = useState(""),
+    [past, setPast] = useState<(Data & { total: number })[]>([]),
+    [form, setForm] = useState<Input>(defaults),
+    [nav, setNav] = useState(false);
   const init = useRef(false),
     dialog = useRef<HTMLDialogElement>(null);
   async function work(fn: () => Promise<void>) {
-    lock(true);
-    warn("");
+    setBusy(true);
+    setErr("");
     try {
       await fn();
     } catch (e) {
-      warn(String(e));
+      setErr(e instanceof Error ? e.message : String(e));
       if (d)
         try {
-          set(await api("sessions/" + d.id));
+          setSession(await api("sessions/" + d.id));
         } catch {}
     } finally {
-      lock(false);
+      setBusy(false);
     }
   }
   async function send(base: Data, message: string, fields?: Input) {
@@ -202,16 +211,16 @@ export default function Home() {
       message,
       fields,
     });
-    set(next);
-    type("");
+    setSession(next);
+    setMsg("");
   }
   async function fresh(sample = false) {
     const n = await api("sessions", {});
-    set(n);
+    setSession(n);
     localStorage.setItem("session", n.id);
-    type("");
-    menu(false);
-    open("");
+    setMsg("");
+    setNav(false);
+    setTab("");
     if (sample && n.mode === "local") await send(n, example);
   }
   useEffect(() => {
@@ -221,7 +230,7 @@ export default function Home() {
       const id = localStorage.getItem("session");
       if (id) {
         try {
-          set(await api("sessions/" + id));
+          setSession(await api("sessions/" + id));
           return;
         } catch {}
       }
@@ -235,14 +244,14 @@ export default function Home() {
     const update = async () => {
       try {
         const n = await api("sessions/" + d.id);
-        if (!stopped) set(n);
+        if (!stopped) setSession(n);
       } catch {
-        warn("Connection interrupted. Reload to reconnect.");
+        setErr("Connection interrupted. Reload to reconnect.");
       }
     };
     s.onmessage = (e) => {
       const ev = JSON.parse(e.data);
-      set((old) =>
+      setSession((old) =>
         old && old.run === d.run && !old.events.some((a) => a.id === ev.id)
           ? { ...old, events: [...old.events, ev] }
           : old,
@@ -261,6 +270,12 @@ export default function Home() {
     };
   }, [d?.run, d?.status]);
   useEffect(() => {
+    if (!nav) return;
+    const close = (e: KeyboardEvent) => e.key === "Escape" && setNav(false);
+    addEventListener("keydown", close);
+    return () => removeEventListener("keydown", close);
+  }, [nav]);
+  useEffect(() => {
     if (tab) dialog.current?.showModal();
     else dialog.current?.close();
   }, [tab]);
@@ -278,14 +293,14 @@ export default function Home() {
     done = !!d.order,
     approved = d.status === "approved";
   function panel(title: string) {
-    menu(false);
-    edit({ ...defaults, ...a.inputs });
-    open(title);
+    setNav(false);
+    setForm({ ...defaults, ...a.inputs });
+    setTab(title);
     if (title === "History")
-      void work(async () => history(await api("sessions")));
+      void work(async () => setPast(await api("sessions")));
   }
   function control(kind: string, merchant = "A", value = 0) {
-    open("");
+    setTab("");
     void work(async () => {
       const n = await api("sessions/" + a.id + "/controls", {
         kind,
@@ -293,7 +308,7 @@ export default function Home() {
         value,
         rev: a.rev,
       });
-      set(n);
+      setSession(n);
       if (a.inputs.people && a.inputs.budget && a.inputs.deadline)
         await send(n, "", a.inputs as Input);
     });
@@ -301,7 +316,7 @@ export default function Home() {
   function commit(action: string) {
     if (!p) return;
     void work(async () =>
-      set(
+      setSession(
         await api(
           "plans/" + a.id + "/" + action,
           { rev: a.rev, digest: p.digest },
@@ -318,7 +333,11 @@ export default function Home() {
         <div className="logo">
           <Blocks size={29} />
           SWARM
-          <button className="mobile" onClick={() => menu(false)}>
+          <button
+            className="mobile"
+            aria-label="Close menu"
+            onClick={() => setNav(false)}
+          >
             <X />
           </button>
         </div>
@@ -330,7 +349,7 @@ export default function Home() {
           <Plus /> New procurement
         </button>
         <small>WORKSPACE</small>
-        <button className="active" onClick={() => menu(false)}>
+        <button className="active" onClick={() => setNav(false)}>
           <ShoppingBasket />
           Order planner
         </button>
@@ -350,7 +369,7 @@ export default function Home() {
           <div className="profile">
             <b>MA</b>
             <div>
-              Md Aamir Badar<span>Demo workspace</span>
+              Md Aamir Badar<span>Local demo</span>
             </div>
           </div>
         </div>
@@ -359,13 +378,14 @@ export default function Home() {
         <header>
           <button
             className="mobile"
-            aria-label="Menu"
-            onClick={() => menu(true)}
+            aria-label="Open menu"
+            aria-expanded={nav}
+            onClick={() => setNav(true)}
           >
             <Menu />
           </button>
           Workspace <ChevronRight /> <strong>Order planner</strong>
-          <label className="tag">
+          <span className="tag" role="status">
             <i />
             {d.mode === "auto"
               ? "Auto routing"
@@ -373,7 +393,7 @@ export default function Home() {
                 ? "Local rules"
                 : "Gemini mode"}{" "}
             · Sandbox
-          </label>
+          </span>
         </header>
         <main>
           <div className="title">
@@ -435,7 +455,7 @@ export default function Home() {
                             msg.trim(),
                           )
                         ) {
-                          type("");
+                          setMsg("");
                           panel("Edit request");
                           return;
                         }
@@ -445,7 +465,7 @@ export default function Home() {
                       <input
                         aria-label="Procurement request"
                         value={msg}
-                        onChange={(e) => type(e.target.value)}
+                        onChange={(e) => setMsg(e.target.value)}
                         placeholder={
                           r.people
                             ? "Change budget, guests or deadline…"
@@ -511,17 +531,13 @@ export default function Home() {
                 </section>
               )}
               {p && (
-                <motion.section
-                  initial={{ opacity: 1 }}
-                  animate={{ opacity: 1 }}
-                  key={d.rev}
-                >
+                <section key={d.rev}>
                   <div className="row">
                     <h2>{done ? "Confirmed order" : "Optimized cart"}</h2>
-                    <label className="pill">
+                    <span className="pill">
                       <Leaf />
                       Vegetarian
-                    </label>
+                    </span>
                   </div>
                   {stores.some(([, b]) => !b.online) && (
                     <p className="alert">
@@ -577,7 +593,7 @@ export default function Home() {
                     <strong>Delivered total</strong>
                     <h2>{money(p.total)}</h2>
                   </div>
-                </motion.section>
+                </section>
               )}
               {p && (
                 <section>
@@ -695,10 +711,10 @@ export default function Home() {
           </div>
         </main>
       </div>
-      <dialog ref={dialog} onCancel={() => open("")}>
+      <dialog ref={dialog} onCancel={() => setTab("")}>
         <div className="row">
           <h2>{tab}</h2>
-          <button aria-label="Close" onClick={() => open("")}>
+          <button aria-label="Close" onClick={() => setTab("")}>
             <X />
           </button>
         </div>
@@ -707,7 +723,7 @@ export default function Home() {
             className="fields"
             onSubmit={(e) => {
               e.preventDefault();
-              open("");
+              setTab("");
               void work(() => send(a, "", form));
             }}
           >
@@ -719,7 +735,7 @@ export default function Home() {
                 min="1"
                 max="10000"
                 value={form.people || ""}
-                onChange={(e) => edit({ ...form, people: +e.target.value })}
+                onChange={(e) => setForm({ ...form, people: +e.target.value })}
               />
             </label>
             <label>
@@ -730,7 +746,7 @@ export default function Home() {
                 min="1"
                 value={form.budget / 100 || ""}
                 onChange={(e) =>
-                  edit({ ...form, budget: +e.target.value * 100 })
+                  setForm({ ...form, budget: +e.target.value * 100 })
                 }
               />
             </label>
@@ -742,7 +758,7 @@ export default function Home() {
                 value={clock(form.deadline)}
                 onChange={(e) => {
                   const [h, m] = e.target.value.split(":").map(Number);
-                  edit({ ...form, deadline: h * 60 + m });
+                  setForm({ ...form, deadline: h * 60 + m });
                 }}
               />
             </label>
@@ -753,7 +769,7 @@ export default function Home() {
                   type="checkbox"
                   checked={form.categories.includes(c)}
                   onChange={(e) =>
-                    edit({
+                    setForm({
                       ...form,
                       categories: e.target.checked
                         ? [...form.categories, c]
@@ -780,10 +796,10 @@ export default function Home() {
                 key={h.id}
                 onClick={() =>
                   work(async () => {
-                    set(await api("sessions/" + h.id));
+                    setSession(await api("sessions/" + h.id));
                     localStorage.setItem("session", h.id);
-                    open("");
-                    type("");
+                    setTab("");
+                    setMsg("");
                   })
                 }
               >

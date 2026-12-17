@@ -33,7 +33,7 @@ def seed():
                     "stock": n,
                     "veg": True,
                 }
-                for (c, label), p in zip(ITEMS.items(), prices)
+                for (c, label), p in zip(ITEMS.items(), prices, strict=True)
             },
         }
         for k, (name, eta, n, prices) in BOOKS.items()
@@ -71,7 +71,7 @@ async def discover(books):
         ),
         return_exceptions=True,
     )
-    return {k: r for k, r in zip(books, results) if isinstance(r, dict)}
+    return {k: r for k, r in zip(books, results, strict=True) if isinstance(r, dict)}
 
 
 app = FastAPI()
