@@ -113,6 +113,12 @@ class Logic(unittest.TestCase):
             with self.assertRaises(jsonschema.ValidationError):
                 jsonschema.validate(meta, schema)
 
+    def test_openapi_contract_is_current(self):
+        # Regenerate with: python -c "import json;from backend.main import app;
+        # open('shared/openapi.json','w').write(json.dumps(app.openapi(),indent=2))"
+        saved = json.loads(Path("shared/openapi.json").read_text(encoding="utf8"))
+        self.assertEqual(app.openapi(), saved)
+
     def test_adk_offline(self):
         from google.adk.models.llm_response import LlmResponse
         from google.genai import types

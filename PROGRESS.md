@@ -1,21 +1,19 @@
 # Status · 18 December 2026
 
-Local sandbox demonstration verified. Use Start-SWARM.cmd or the project interpreter with start.py and open http://127.0.0.1:8765. The launcher uses the .runtime environment. Setup used uv with project-local cache after default cache write errors. See README.md for clean setup.
+Version 1.1.0 after an engineering audit. The local sandbox demo is verified on Windows 11. Start it with `START-SWARM.cmd` and open http://127.0.0.1:8765. Baseline, issue register and results are in docs/PROJECT_AUDIT.md.
 
-## Verification
+## Verified
 
-- npm run build from frontend succeeded with static Next.js export. npm run check passed strict TypeScript.
-- .runtime/Scripts/ruff check backend merchants tests start.py passed.
-- .runtime/Scripts/python -m unittest discover -s tests -v passed 17 tests including 60 seeded brute-force comparisons, stale approvals, isolated sessions, fault rollback, duplicate confirmation, stock changes and reconnect replay.
-- .runtime/Scripts/python tests/browser.py passed Chrome 1440 × 950 and 390 × 844. Covered budget change, stock outage, recovery, typed quantity, JSON snapshot, approval, confirmation and reload. Images saved under docs.
-- docker compose config --quiet passed with a temporary validation variable. Docker build, PostgreSQL and Cloud Run were not exercised.
-- Live HTTP health returned local mode with sandbox enabled. No Google credentials were detected. The ADK runner executed with a fixture. Its SequentialAgent emits a deprecation warning on pinned 2.17.0.
+- 51 unit and integration tests pass, including 60 seeded brute-force optimality comparisons.
+- 12 browser checks pass across 7 viewports (360 to 1920 px), plus 2 full journeys.
+- Ruff, TypeScript strict, Prettier, `pip-audit` and `npm audit` are clean.
+- A clean install from requirements.lock works, and so does setup from the release ZIP into a new folder.
+- Live OpenRouter Free evaluation: 5 of 7 cases matched. The prompt injection never changed a budget.
 
-## Limits and next work
+## Not verified
 
-No verified live Gemini generation. Only local grammar or the structured form is dependable for this demo. The parser is deliberately narrow and may miss unsupported phrases. Check the visible constraints. The implementation uses custom CSS and Lucide rather than a component generator. No payment, public URL or external commerce. UCP covers metadata and checkout snapshot schema validation. The demo stores one aggregate per session and uses an atomic local transaction instead of remote reservations. No formal migration framework or historical quote archive. Demo time is fixed, session access is cookie-based, and restarted in-flight runs may require resubmission. See ROADMAP.md.
+- Docker build and run (Docker Desktop engine would not start), PostgreSQL, the GitHub Actions workflow (not pushed), live Gemini and NVIDIA (no keys), macOS and Linux.
 
+## Limits
 
-## Provider update
-
-23 tests passed. Production frontend build and Ruff passed. A real OpenRouter Free test in Chrome interpreted 38 guests, INR 4500 and 17:00, returning a local cart of INR 3036. The 40-person edit stayed local and recalculated INR 3180. Empty-key GUI startup checked. NVIDIA and Gemini remain unverified live. Their credentials must be entered privately and each account's free access confirmed. Provider responses are never allowed to authorize purchases.
+Fixture data, a narrow local grammar, no real payments, no authentication beyond a per-browser cookie, and in-process background tasks. See ROADMAP.md.

@@ -1,6 +1,6 @@
 """Measure a running local SWARM server (local mode). Read-only apart from its own demo sessions.
 
-  .runtime\\Scripts\\python.exe scripts\\bench.py [base_url]
+.runtime\\Scripts\\python.exe scripts\\bench.py [base_url]
 """
 
 import statistics
@@ -21,7 +21,9 @@ def pct(xs, p):
 def plan(c):
     d = c.post("/api/sessions").json()
     t = time.perf_counter()
-    d = c.post(f"/api/sessions/{d['id']}/messages", json={"rev": d["rev"], "message": MSG}).json()
+    d = c.post(
+        f"/api/sessions/{d['id']}/messages", json={"rev": d["rev"], "message": MSG}
+    ).json()
     while d["status"] == "planning":
         time.sleep(0.005)
         d = c.get(f"/api/sessions/{d['id']}").json()
@@ -57,7 +59,13 @@ with httpx.Client(base_url=BASE, timeout=30) as c:
     stop = True
     th.join()
 
-print(f"plan request -> priced cart  p50 {pct(plans, .5):6.1f} ms  p95 {pct(plans, .95):6.1f} ms  (n=20)")
-print(f"GET session (idle)           p50 {pct(reads, .5):6.1f} ms  p95 {pct(reads, .95):6.1f} ms  (n=200)")
-print(f"GET session (during writes)  p50 {pct(busy, .5):6.1f} ms  p95 {pct(busy, .95):6.1f} ms  max {max(busy) * 1000:.1f} ms")
+print(
+    f"plan request -> priced cart  p50 {pct(plans, 0.5):6.1f} ms  p95 {pct(plans, 0.95):6.1f} ms  (n=20)"
+)
+print(
+    f"GET session (idle)           p50 {pct(reads, 0.5):6.1f} ms  p95 {pct(reads, 0.95):6.1f} ms  (n=200)"
+)
+print(
+    f"GET session (during writes)  p50 {pct(busy, 0.5):6.1f} ms  p95 {pct(busy, 0.95):6.1f} ms  max {max(busy) * 1000:.1f} ms"
+)
 print(f"mean idle read {statistics.mean(reads) * 1000:.2f} ms")
