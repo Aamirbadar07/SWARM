@@ -14,22 +14,37 @@ from playwright.sync_api import expect, sync_playwright
 
 BASE = os.getenv("SWARM_URL", "http://127.0.0.1:8765")
 SHOTS = Path(__file__).resolve().parents[1] / "docs" / "screenshots"
-VIEWPORTS = [(360, 740), (390, 844), (768, 1024), (1024, 768), (1366, 768), (1440, 900), (1920, 1080)]
+VIEWPORTS = [
+    (360, 740),
+    (390, 844),
+    (768, 1024),
+    (1024, 768),
+    (1366, 768),
+    (1440, 900),
+    (1920, 1080),
+]
 results = []
 
 
 def record(name, ok, detail=""):
     results.append((name, ok, detail))
-    print(("PASS " if ok else "FAIL ") + name + (f" - {detail}" if detail else ""), flush=True)
+    print(
+        ("PASS " if ok else "FAIL ") + name + (f" - {detail}" if detail else ""),
+        flush=True,
+    )
 
 
 def page_for(browser, w, h):
-    ctx = browser.new_context(viewport={"width": w, "height": h})  # fresh cookies + storage
+    ctx = browser.new_context(
+        viewport={"width": w, "height": h}
+    )  # fresh cookies + storage
     page = ctx.new_page()
     page.set_default_timeout(10000)
     problems = []
     page.on("pageerror", lambda e: problems.append("pageerror: " + str(e)))
-    page.on("console", lambda m: m.type == "error" and problems.append("console: " + m.text))
+    page.on(
+        "console", lambda m: m.type == "error" and problems.append("console: " + m.text)
+    )
     page.on(
         "response",
         lambda r: r.status >= 400 and problems.append(f"HTTP {r.status} {r.url}"),
@@ -54,7 +69,9 @@ def layout(browser, w, h):
     ctx, page, problems = page_for(browser, w, h)
     expect(page.locator("body")).to_contain_text("₹3,900")
     expect(page.locator("body")).to_contain_text("Save ₹800")
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "horizontal overflow"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
+        "horizontal overflow"
+    )
     unnamed = page.evaluate(
         "[...document.querySelectorAll('button')].filter(b => b.offsetParent &&"
         " !(b.innerText.trim() || b.getAttribute('aria-label'))).length"
@@ -84,19 +101,27 @@ def journey(browser, w, h):
     button(page, "Reset fixture inventory & clock").click()
     expect(body).to_contain_text("₹100 remaining")
     # Regression: "minutes" used to trip the unsupported-diet filter ("nuts").
-    page.get_by_label("Procurement request").fill("40 people, deliver within 30 minutes")
+    page.get_by_label("Procurement request").fill(
+        "40 people, deliver within 30 minutes"
+    )
     button(page, "Plan request").click()
     expect(body).to_contain_text("3,180")
     button(page, "Approve plan").click()
     confirm = button(page, "Confirm sandbox checkout")
     confirm.dblclick()  # duplicate submission must still yield one order
     expect(body).to_contain_text("Sandbox order confirmed")
-    receipts = page.locator(".summary p").filter(has_text=re.compile(r"· [ABC]-[0-9A-F]{10}"))
+    receipts = page.locator(".summary p").filter(
+        has_text=re.compile(r"· [ABC]-[0-9A-F]{10}")
+    )
     expect(receipts).to_have_count(3)
     page.reload()
     expect(body).to_contain_text("Sandbox order confirmed")
-    stock = page.request.get(BASE + "/api/sessions/" + page.evaluate("localStorage.session")).json()
-    assert stock["books"]["A"]["items"]["snack"]["stock"] == 40, "stock decremented exactly once"
+    stock = page.request.get(
+        BASE + "/api/sessions/" + page.evaluate("localStorage.session")
+    ).json()
+    assert stock["books"]["A"]["items"]["snack"]["stock"] == 40, (
+        "stock decremented exactly once"
+    )
     assert not problems, problems
     ctx.close()
 
@@ -137,20 +162,38 @@ def offline_message(browser):
     expect(page.locator(".sum")).to_contain_text("3,900")
     page.route("**/api/**", lambda route: route.abort())
     button(page, "40 people").click()
-    expect(page.get_by_role("alert").first).to_contain_text("Cannot reach the SWARM server")
+    expect(page.get_by_role("alert").first).to_contain_text(
+        "Cannot reach the SWARM server"
+    )
     ctx.close()
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(channel=os.getenv("CHROME_CHANNEL", "chrome"), headless=True)
+    browser = pw.chromium.launch(
+        channel=os.getenv("CHROME_CHANNEL", "chrome"), headless=True
+    )
     for w, h in VIEWPORTS:
-        check(f"layout {w}x{h}: plan, no overflow, labelled buttons, no errors", lambda: layout(browser, w, h))
+        check(
+            f"layout {w}x{h}: plan, no overflow, labelled buttons, no errors",
+            lambda w=w, h=h: layout(browser, w, h),
+        )
     for w, h in [(1440, 900), (390, 844)]:
-        check(f"journey {w}px: replan, outage, reset, typed edit, approve, double-click checkout, reload",
-              lambda: journey(browser, w, h))
-    check("edit dialog: structured budget change persists after reload", lambda: edit_form(browser))
-    check("mobile drawer: Escape closes, Tab reaches buttons", lambda: keyboard_and_drawer(browser))
-    check("network failure: readable message instead of TypeError", lambda: offline_message(browser))
+        check(
+            f"journey {w}px: replan, outage, reset, typed edit, approve, double-click checkout, reload",
+            lambda w=w, h=h: journey(browser, w, h),
+        )
+    check(
+        "edit dialog: structured budget change persists after reload",
+        lambda: edit_form(browser),
+    )
+    check(
+        "mobile drawer: Escape closes, Tab reaches buttons",
+        lambda: keyboard_and_drawer(browser),
+    )
+    check(
+        "network failure: readable message instead of TypeError",
+        lambda: offline_message(browser),
+    )
     browser.close()
 
 failed = [r for r in results if not r[1]]

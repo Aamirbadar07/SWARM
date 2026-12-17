@@ -308,6 +308,10 @@ dialog {
   color: white;
   border: none;
 }
+/* Reserves the priced card's footprint so the Activity panel does not jump. */
+.summary.empty {
+  min-height: 344px;
+}
 .summary .row:first-child {
   font-size: 16px;
   font-weight: 600;

@@ -22,12 +22,19 @@ def is_swarm(port):
 
 
 def listener_pid(port):
-    out = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True).stdout
+    out = subprocess.run(
+        ["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True
+    ).stdout
     for row in out.splitlines():
         cols = row.split()
-        if len(cols) == 5 and cols[3] == "LISTENING" and cols[1] in (
-            f"127.0.0.1:{port}",
-            f"0.0.0.0:{port}",
+        if (
+            len(cols) == 5
+            and cols[3] == "LISTENING"
+            and cols[1]
+            in (
+                f"127.0.0.1:{port}",
+                f"0.0.0.0:{port}",
+            )
         ):
             return int(cols[4])
     return None
@@ -39,11 +46,22 @@ def stop(port):
         return
     pid = listener_pid(port)
     if not pid:
-        print(f"Port {port}: SWARM answers but its process was not found. Close its window instead.")
+        print(
+            f"Port {port}: SWARM answers but its process was not found. Close its window instead."
+        )
         return
     # SQLite commits are atomic, so a forced stop cannot leave a half-written order.
-    result = subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, text=True)
-    print(f"Port {port}: " + ("stopped SWARM (process " + str(pid) + ")." if result.returncode == 0 else "could not stop process " + str(pid) + "."))
+    result = subprocess.run(
+        ["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, text=True
+    )
+    print(
+        f"Port {port}: "
+        + (
+            "stopped SWARM (process " + str(pid) + ")."
+            if result.returncode == 0
+            else "could not stop process " + str(pid) + "."
+        )
+    )
 
 
 if __name__ == "__main__":

@@ -19,7 +19,9 @@ failed = False
 def report(ok, message, fix=""):
     global failed
     tag = {True: "OK  ", False: "FAIL", None: "WARN"}[ok]
-    print(f"[{tag}] {message}" + (f"\n       -> {fix}" if fix and ok is not True else ""))
+    print(
+        f"[{tag}] {message}" + (f"\n       -> {fix}" if fix and ok is not True else "")
+    )
     failed |= ok is False
 
 
@@ -31,21 +33,41 @@ def check_python():
         "Install Python 3.14 from https://www.python.org/downloads/ then run SETUP-SWARM.cmd",
     )
     if (v.major, v.minor) != (3, 14):
-        report(None, "Only Python 3.14 has been tested", "Other 3.12+ versions may work")
+        report(
+            None, "Only Python 3.14 has been tested", "Other 3.12+ versions may work"
+        )
     if ".runtime" not in Path(sys.prefix).parts:
-        report(None, "Not running from the project environment (.runtime)", "Run SETUP-SWARM.cmd")
+        report(
+            None,
+            "Not running from the project environment (.runtime)",
+            "Run SETUP-SWARM.cmd",
+        )
 
 
 def check_packages():
-    required = ["fastapi", "uvicorn", "sqlalchemy", "pydantic", "httpx", "jsonschema", "dotenv"]
+    required = [
+        "fastapi",
+        "uvicorn",
+        "sqlalchemy",
+        "pydantic",
+        "httpx",
+        "jsonschema",
+        "dotenv",
+    ]
     missing = [m for m in required if importlib.util.find_spec(m) is None]
     report(
         not missing,
-        "Runtime packages installed" if not missing else "Missing packages: " + ", ".join(missing),
+        "Runtime packages installed"
+        if not missing
+        else "Missing packages: " + ", ".join(missing),
         "Run SETUP-SWARM.cmd (needs internet once)",
     )
     if importlib.util.find_spec("google.adk") is None:
-        report(None, "Google ADK not installed: Gemini mode unavailable", "Run SETUP-SWARM.cmd")
+        report(
+            None,
+            "Google ADK not installed: Gemini mode unavailable",
+            "Run SETUP-SWARM.cmd",
+        )
 
 
 def check_frontend():
@@ -76,20 +98,28 @@ def check_config():
             missing = [n for n in needs if not env.get(n)]
             report(
                 None if missing else True,
-                f"{name} enabled" + (f" but {', '.join(missing)} not set" if missing else ""),
+                f"{name} enabled"
+                + (f" but {', '.join(missing)} not set" if missing else ""),
                 f"Set {', '.join(missing)} in your private environment, or set {flag}=no",
             )
     if mode == "gemini" and env.get("SWARM_ALLOW_MODEL") != "yes":
-        report(False, "SWARM_MODE=gemini requires SWARM_ALLOW_MODEL=yes", "Or use SWARM_MODE=local")
+        report(
+            False,
+            "SWARM_MODE=gemini requires SWARM_ALLOW_MODEL=yes",
+            "Or use SWARM_MODE=local",
+        )
     if env.get("SWARM_DEPLOYED") == "1":
         report(
-            env.get("DATABASE_URL", "").startswith("postgresql") and bool(env.get("APP_ORIGIN")),
+            env.get("DATABASE_URL", "").startswith("postgresql")
+            and bool(env.get("APP_ORIGIN")),
             "Deployed mode needs PostgreSQL DATABASE_URL and APP_ORIGIN",
             "See docs/DEPLOYMENT.md",
         )
     url = env.get("DATABASE_URL", "")
     if not url or url.startswith("sqlite"):
-        report(os.access(ROOT, os.W_OK), "Project folder writable for the SQLite database")
+        report(
+            os.access(ROOT, os.W_OK), "Project folder writable for the SQLite database"
+        )
 
 
 def check_port():
@@ -108,7 +138,8 @@ def check_port():
         swarm = False
     report(
         True if swarm else False,
-        f"Port {port} " + ("already serves SWARM" if swarm else "is used by another program"),
+        f"Port {port} "
+        + ("already serves SWARM" if swarm else "is used by another program"),
         "Close that program, or start SWARM on another port: set PORT=8775 before START-SWARM.cmd",
     )
 

@@ -689,6 +689,22 @@ export default function Home() {
                   )}
                 </section>
               )}
+              {!p && (
+                <section
+                  className="summary empty"
+                  aria-busy={d.status === "planning"}
+                >
+                  <div className="row">
+                    Order summary
+                    <ShoppingBasket />
+                  </div>
+                  <p>
+                    {d.status === "planning"
+                      ? "Pricing every store combination…"
+                      : "No priced plan yet. Describe an order or use Edit."}
+                  </p>
+                </section>
+              )}
               <section>
                 <div className="row">
                   <h2>Activity</h2>

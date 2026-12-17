@@ -16,3 +16,4 @@ test-results/
 *credentials*.json
 .runtime/
 .ruff_cache/
+dist/
