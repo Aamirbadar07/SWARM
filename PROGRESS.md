@@ -12,7 +12,9 @@ Version 1.1.0 after an engineering audit. The local sandbox demo is verified on 
 
 ## Not verified
 
-- Docker build and run (Docker Desktop engine would not start), PostgreSQL, the GitHub Actions workflow (not pushed), live Gemini and NVIDIA (no keys), macOS and Linux.
+- Docker build and run (Docker Desktop engine would not start), PostgreSQL, live Gemini and NVIDIA (no keys), macOS.
+
+GitHub Actions passed on the first push (private repository, 18 Dec 2026): backend on Windows and Ubuntu, frontend and browser tests.
 
 ## Limits
 

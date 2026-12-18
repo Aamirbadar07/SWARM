@@ -44,7 +44,7 @@ Status values: FIXED (verified by the evidence given), DOCUMENTED (accepted limi
 | I-06 | P2 | Model replies in Markdown fences counted as outages ("unavailable") | Strict `json.loads` on raw content | `unwrap()` extracts the JSON object; ValidationError and similar reported as "invalid response" | 5 `test_ai_eval` cases fail on baseline routing, pass now | FIXED |
 | I-07 | P2 | Missing `nosniff`, `Referrer-Policy`, CSP | Not set in middleware | Headers added; CSP `default-src 'self'`, `frame-ancestors 'none'` | `test_security_headers_and_health`; e2e reports no CSP console errors | FIXED |
 | I-08 | P2 | `motion` adds bundle weight for a no-op animation | `initial` and `animate` both opacity 1 | Removed with `tailwindcss` and `@tailwindcss/postcss` (30 packages) | Initial JS gzip 217.1→180.6 KiB | FIXED |
-| I-09 | P2 | No CI; lint missing; dev tools in the runtime lock | Never set up | `requirements-dev.txt`, `pyproject.toml` (Ruff), GitHub Actions workflow (Windows + Ubuntu, audits, e2e) | Every CI step run locally and passing. Workflow itself not executed (no push authorised) | FIXED (CI run NOT TESTED) |
+| I-09 | P2 | No CI; lint missing; dev tools in the runtime lock | Never set up | `requirements-dev.txt`, `pyproject.toml` (Ruff), GitHub Actions workflow (Windows + Ubuntu, audits, e2e) | First run on GitHub green: 4/4 jobs ([run](https://github.com/Aamirbadar07/SWARM/actions/runs/50201057753)) | FIXED |
 | I-10 | P2 | Health OK with an unusable database | `/api/health` never queried the DB | `SELECT 1`; 503 `database: unavailable` on failure | `test_security_headers_and_health` | FIXED |
 | I-11 | P3 | Unlabelled close button; drawer ignores Escape | Missing `aria-label`, key handler | Labels, `aria-expanded`, Escape handler | e2e "mobile drawer" and labelled-buttons checks at 7 widths | FIXED |
 | I-12 | P3 | Docs disagree on ports and test counts | Edits not propagated | Docs rewritten; port 8765 (AI launcher 8766); counts taken from test runs | Second-pass grep (section 7) | FIXED |
@@ -76,7 +76,7 @@ Same scale and weights. Scores rise only where there is evidence in section 5.
 | Backend and API | 8 | 7.0 | 8.0 | Real health check, history limit, OpenAPI contract test, documented error semantics. |
 | Security and privacy | 8 | 7.0 | 8.0 | Headers, opt-in AI in the release, secret-scanning packager, audits clean. No authentication; CSP needs `unsafe-inline`. |
 | Performance | 6 | 6.5 | 8.0 | Measured before and after (section 6). |
-| Testing | 8 | 7.0 | 8.5 | 51 automated tests and 12 browser checks, run from the release. CI written but not executed. |
+| Testing | 8 | 7.0 | 8.5 | 51 automated tests and 12 browser checks, run from the release, and green in GitHub Actions on Windows and Ubuntu. |
 | Scalability and maintainability | 5 | 5.0 | 5.5 | Lock-free reads, CI, contributor docs. Single-process design unchanged. |
 | Deployment readiness | 4 | 4.0 | 7.0 | Portable setup verified from the ZIP. Docker image and PostgreSQL not run. |
 | Documentation | 3 | 5.0 | 9.0 | Full set of setup, API, AI, testing, deployment, troubleshooting, security and audit docs, checked against the code. |
@@ -84,7 +84,7 @@ Same scale and weights. Scores rise only where there is evidence in section 5.
 | Recruiter impression | 2 | 6.0 | 8.0 | Clear README, screenshots, measured claims, interview material. |
 | **Weighted total** | 100 | **65.7** | **78.9** | Strong portfolio project, verified locally. |
 
-**The 95/100 target was not reached.** Reaching it would need evidence this audit could not produce: authentication and a durable job queue, a live Gemini evaluation, the Docker image and PostgreSQL path run, the CI workflow green on GitHub, and a formal accessibility audit with assistive technology. Each of those needs credentials, infrastructure or authorisation that were not available.
+**The 95/100 target was not reached.** Reaching it would need evidence this audit could not produce: authentication and a durable job queue, a live Gemini evaluation, the Docker image and PostgreSQL path run, and a formal accessibility audit with assistive technology. Each of those needs credentials, infrastructure or authorisation that were not available.
 
 ## 5. Verification results
 
@@ -103,7 +103,8 @@ Machine: Windows 11 Home, Python 3.14, Node 26.13. Full test matrix in [TESTING.
 | Packager secret scan (planted fake key) | refused, no archive written | PASS |
 | `docker compose config --quiet` | valid | PASS |
 | Docker build and run | engine did not start | BLOCKED |
-| PostgreSQL path, GitHub Actions, macOS/Linux | not available or not authorised | NOT TESTED |
+| GitHub Actions (pushed to a private repo with authorisation) | frontend, backend Windows + Ubuntu, e2e: 4/4 green ([run](https://github.com/Aamirbadar07/SWARM/actions/runs/50201057753)) | PASS |
+| PostgreSQL path, macOS | not available | NOT TESTED |
 | Live Gemini, live NVIDIA | no credentials | BLOCKED |
 | Live OpenRouter Free (7 cases, opt-in) | run 1: 4/7, run 2: 5/7 ([AI_AGENTS.md](AI_AGENTS.md)) | PASS (measured) |
 

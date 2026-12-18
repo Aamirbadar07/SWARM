@@ -51,9 +51,9 @@ Unit tests use a temporary SQLite database and force `SWARM_MODE=local`, so they
 | T-20 | Live Gemini / NVIDIA | — | No credentials available | BLOCKED | — |
 | T-21 | Docker image build and run | Healthy container | Docker Desktop engine would not start on this PC | BLOCKED | `docker info` failed |
 | T-22 | Compose file | Valid | `docker compose config --quiet` passes | PASS | — |
-| T-23 | GitHub Actions workflow | Green | Not pushed (no authorization to publish) | NOT TESTED | the same commands pass locally |
+| T-23 | GitHub Actions workflow | Green | 4/4 jobs green on first push | PASS | [run 50201057753](https://github.com/Aamirbadar07/SWARM/actions/runs/50201057753) |
 | T-24 | PostgreSQL path | Works | No PostgreSQL available | NOT TESTED | — |
-| T-25 | macOS / Linux | Works | Not available | NOT TESTED | — |
+| T-25 | macOS / Linux | Works | Linux: unit tests and browser tests pass in CI (Ubuntu). macOS not available | PASS (Linux) / NOT TESTED (macOS) | T-23 |
 
 ## Brief journey checklist
 

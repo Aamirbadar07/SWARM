@@ -89,7 +89,7 @@ npm --prefix frontend run build
 .runtime\Scripts\python.exe start.py
 ```
 
-On macOS or Linux use `python3 -m venv .runtime`, `.runtime/bin/python`, and stop with Ctrl+C. The POSIX commands are defined in the CI workflow, but neither has been run on Linux or macOS yet.
+On macOS or Linux use `python3 -m venv .runtime`, `.runtime/bin/python`, and stop with Ctrl+C. CI runs the tests on Ubuntu; macOS has not been tried.
 
 ## Configuration
 
@@ -185,7 +185,7 @@ infrastructure/Dockerfile · docker-compose.yml · .github/workflows/ci.yml
 - The ADK `SequentialAgent` is deprecated upstream. Its replacement (`Workflow`) cannot yet host an LLM sub-agent, so it stays pinned.
 - One JSON aggregate per session and in-process background tasks: fine for a demo, not for multi-instance scale. Restarted in-flight runs are recovered as "needs clarification" after 60 s.
 - Subset enumeration is exponential in store count (7 subsets for 3 stores). Pack sizes, minimum orders or discounts would need an integer program.
-- No authentication beyond the per-browser cookie. Docker, PostgreSQL and the CI workflow have not been executed here.
+- No authentication beyond the per-browser cookie. Docker and PostgreSQL have not been run.
 
 ## Roadmap
 
