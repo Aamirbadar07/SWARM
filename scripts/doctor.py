@@ -110,9 +110,9 @@ def check_config():
         )
     if env.get("SWARM_DEPLOYED") == "1":
         report(
-            env.get("DATABASE_URL", "").startswith("postgresql")
-            and bool(env.get("APP_ORIGIN")),
-            "Deployed mode needs PostgreSQL DATABASE_URL and APP_ORIGIN",
+            env.get("DATABASE_URL", "").startswith(("postgresql", "sqlite"))
+            and bool(env.get("APP_ORIGIN") or env.get("RENDER_EXTERNAL_URL")),
+            "Deployed mode needs an explicit DATABASE_URL and APP_ORIGIN",
             "See docs/DEPLOYMENT.md",
         )
     url = env.get("DATABASE_URL", "")

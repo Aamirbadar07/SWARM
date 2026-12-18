@@ -46,6 +46,40 @@ jobs:
       - run: npm run build
       - run: npm audit --omit=dev
 
+  docker:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infrastructure/Dockerfile -t swarm .
+      - name: Run the image the way Render does and plan an order
+        run: |
+          docker run -d --name swarm -p 8080:10000 -e PORT=10000 \
+            -e DATABASE_URL=sqlite:////tmp/swarm.db -e RENDER_EXTERNAL_URL=http://127.0.0.1:8080 swarm
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8080/api/health && break; sleep 1; done
+          curl -sf -o /dev/null http://127.0.0.1:8080/
+          python3 - <<'PY'
+          import json, time, urllib.request as u
+          B = "http://127.0.0.1:8080"; jar = {}
+          def call(path, body=None):
+              r = u.Request(B + path, None if body is None else json.dumps(body).encode(),
+                            {"Origin": B, "Content-Type": "application/json", **jar},
+                            method="GET" if body is None else "POST")
+              with u.urlopen(r) as res:
+                  c = res.headers.get("set-cookie")
+                  if c: jar["Cookie"] = c.split(";")[0]
+                  return json.load(res)
+          d = call("/api/sessions", {})
+          d = call(f"/api/sessions/{d['id']}/messages", {"rev": d["rev"], "message": "Refreshments for 50 people under INR 5,000 before 4 PM"})
+          while d["status"] == "planning":
+              time.sleep(0.2); d = call(f"/api/sessions/{d['id']}")
+          assert d["plan"]["total"] == 390000, d["plan"]
+          assert call("/api/health")["controls"] is False
+          print("container plan total", d["plan"]["total"])
+          PY
+      - if: failure()
+        run: docker logs swarm
+
   e2e:
     needs: [backend, frontend]
     runs-on: ubuntu-latest

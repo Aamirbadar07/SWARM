@@ -1,0 +1,15 @@
+# One-click deploy: https://render.com/deploy?repo=https://github.com/Aamirbadar07/SWARM
+# Free plan: sleeps after ~15 idle minutes; demo sessions reset on every restart or deploy.
+services:
+  - type: web
+    name: swarm-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./infrastructure/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:////tmp/swarm.db
+      - key: SWARM_MODE
+        value: local
