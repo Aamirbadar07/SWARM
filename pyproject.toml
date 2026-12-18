@@ -3,6 +3,7 @@
 [project]
 name = "swarm"
 version = "1.1.0"
+license = "MIT"
 description = "Sandbox multi-merchant procurement assistant with an exact cost optimiser"
 requires-python = ">=3.12"
 

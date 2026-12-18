@@ -15,6 +15,7 @@
 - History loaded every session the owner had created. It is now limited to 50.
 
 ### Added
+- MIT license.
 - `SETUP-SWARM.cmd`, `STOP-SWARM.cmd`, `scripts/doctor.py` (prerequisite and configuration check), `scripts/stop.py` (stops only a verified SWARM server).
 - Security headers: CSP, `nosniff`, `Referrer-Policy: no-referrer`. SQLite WAL mode.
 - Tests: grammar acceptance and rejection (23 cases), scripted provider and ADK evaluation (17), read-during-write, security headers, OpenAPI contract, and a Playwright suite across 7 viewports.

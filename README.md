@@ -200,4 +200,4 @@ infrastructure/Dockerfile · docker-compose.yml · .github/workflows/ci.yml
 
 ## License
 
-No license file is included yet, so all rights are reserved by the author by default. Choose a license (for example MIT or Apache-2.0) before accepting outside contributions.
+[MIT](LICENSE) © 2026 Md Aamir Badar. The schema snapshots in `shared/ucp/` are copied from [ucp.dev](https://ucp.dev) and keep their original terms.
