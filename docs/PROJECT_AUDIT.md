@@ -1,5 +1,7 @@
 # SWARM project audit
 
+> Historical project document. For current features and setup see the [release guide](../README.md).
+
 Audit date 18 December 2026. Baseline is git tag `baseline` (the project exactly as received in `SWARM-Windows.zip`). The scale and weights come from the audit brief: 0–2 broken, 5–6 functional prototype, 7 good student project, 8 strong portfolio project, 9 polished professional, 10 exceptional and independently verified.
 
 ## 1. What SWARM is

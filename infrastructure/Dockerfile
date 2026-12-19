@@ -15,6 +15,7 @@ COPY merchants merchants
 COPY shared shared
 COPY start.py .
 COPY --from=ui /ui/out frontend/out
+RUN chmod -R a+rX /app/backend /app/merchants /app/shared /app/frontend/out /app/start.py
 ENV SWARM_DEPLOYED=1 PORT=8080
 USER 65532
 EXPOSE 8080

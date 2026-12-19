@@ -15,13 +15,20 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     env:
       SWARM_MODE: local
+      SWARM_LIVE_COMPARE: "0"
+      SWARM_INSTAMART_ENABLED: "0"
+      SWARM_ZEPTO_ENABLED: "0"
+      SWARM_UCP_ENABLED: "0"
+      SWARM_UCP_INSPECTOR: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
           cache: pip
-          cache-dependency-path: requirements*.txt
+          cache-dependency-path: |
+            requirements.lock
+            requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m ruff check .
       - run: python -m ruff format --check .
@@ -52,7 +59,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -f infrastructure/Dockerfile -t swarm .
-      - name: Run the image the way Render does and plan an order
+      - name: Smoke test the deployed image with a disposable SQLite database
         run: |
           docker run -d --name swarm -p 8080:10000 -e PORT=10000 \
             -e DATABASE_URL=sqlite:////tmp/swarm.db -e RENDER_EXTERNAL_URL=http://127.0.0.1:8080 swarm
@@ -85,6 +92,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SWARM_MODE: local
+      SWARM_LIVE_COMPARE: "0"
+      SWARM_INSTAMART_ENABLED: "0"
+      SWARM_ZEPTO_ENABLED: "0"
+      SWARM_UCP_ENABLED: "0"
+      SWARM_UCP_INSPECTOR: "0"
       CHROME_CHANNEL: chromium
     steps:
       - uses: actions/checkout@v4
@@ -101,3 +113,7 @@ jobs:
           python start.py &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/api/health && break; sleep 1; done
           python tests/e2e.py
+      - name: Verify the Shopify fixture and provider outage handling
+        run: python scripts/verify_hybrid_ui.py
+      - name: Verify three local merchants and all six UCP Inspector tabs
+        run: python scripts/verify_ucp_ui.py

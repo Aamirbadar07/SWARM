@@ -2,19 +2,47 @@
   "openapi": "3.1.0",
   "info": {
     "title": "SWARM sandbox",
-    "version": "1.0"
+    "version": "1.2"
   },
   "paths": {
     "/api/health": {
       "get": {
         "summary": "Health",
         "operationId": "health_api_health_get",
+        "parameters": [
+          {
+            "name": "x-swarm-workshop-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Swarm-Workshop-Token"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
               }
             }
           }
@@ -138,6 +166,22 @@
               "type": "string",
               "title": "Id"
             }
+          },
+          {
+            "name": "x-swarm-workshop-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Swarm-Workshop-Token"
+            }
           }
         ],
         "requestBody": {
@@ -193,6 +237,100 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Change"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessions/{id}/upload": {
+      "post": {
+        "summary": "Upload Photo",
+        "operationId": "upload_photo_api_sessions__id__upload_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_photo_api_sessions__id__upload_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessions/{id}/confirm": {
+      "post": {
+        "summary": "Confirm",
+        "operationId": "confirm_api_sessions__id__confirm_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Confirm"
               }
             }
           }
@@ -462,6 +600,1731 @@
           }
         }
       }
+    },
+    "/api/compare/config": {
+      "get": {
+        "tags": [
+          "live-compare"
+        ],
+        "summary": "Compare Config",
+        "operationId": "compare_config_api_compare_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare/connections": {
+      "get": {
+        "tags": [
+          "live-compare"
+        ],
+        "summary": "List Connections",
+        "operationId": "list_connections_api_compare_connections_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare/oauth/{provider}/start": {
+      "post": {
+        "tags": [
+          "live-compare"
+        ],
+        "summary": "Oauth Start",
+        "operationId": "oauth_start_api_compare_oauth__provider__start_post",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "instamart",
+                "zepto"
+              ],
+              "type": "string",
+              "title": "Provider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare/oauth/{provider}/callback": {
+      "get": {
+        "tags": [
+          "live-compare"
+        ],
+        "summary": "Oauth Callback",
+        "description": "Cross-site OAuth redirect endpoint.\n\nDoes NOT trust or require the SameSite=Strict cookie on this GET, does NOT attach tokens,\nand redirects to the same-origin app with a short-lived opaque tx_id so the original browser\nsession completes authentication via POST with its intact SameSite=Strict cookie.",
+        "operationId": "oauth_callback_api_compare_oauth__provider__callback_get",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "instamart",
+                "zepto"
+              ],
+              "type": "string",
+              "title": "Provider"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "State"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "iss",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Iss"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Error"
+            }
+          },
+          {
+            "name": "error_description",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Error Description"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare/oauth/{provider}/complete": {
+      "post": {
+        "tags": [
+          "live-compare"
+        ],
+        "summary": "Oauth Complete",
+        "description": "Same-origin completion step that revalidates the original SameSite=Strict owner cookie.",
+        "operationId": "oauth_complete_api_compare_oauth__provider__complete_post",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "instamart",
+                "zepto"
+              ],
+              "type": "string",
+              "title": "Provider"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthCompleteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare/connections/{provider}": {
+      "delete": {
+        "tags": [
+          "live-compare"
+        ],
+        "summary": "Disconnect Provider",
+        "description": "Disconnect & wipe tokens immediately \u2014 remains callable even if provider or live flag is turned off.",
+        "operationId": "disconnect_provider_api_compare_connections__provider__delete",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "instamart",
+                "zepto"
+              ],
+              "type": "string",
+              "title": "Provider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare/destinations/{provider}": {
+      "get": {
+        "tags": [
+          "live-compare"
+        ],
+        "summary": "Get Destinations",
+        "operationId": "get_destinations_api_compare_destinations__provider__get",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "instamart",
+                "zepto"
+              ],
+              "type": "string",
+              "title": "Provider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare/sessions": {
+      "post": {
+        "tags": [
+          "live-compare"
+        ],
+        "summary": "Create Comparison Session",
+        "operationId": "create_comparison_session_api_compare_sessions_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare/sessions/{cid}": {
+      "get": {
+        "tags": [
+          "live-compare"
+        ],
+        "summary": "Read Comparison Session",
+        "operationId": "read_comparison_session_api_compare_sessions__cid__get",
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare/sessions/import-brief": {
+      "post": {
+        "tags": [
+          "live-compare"
+        ],
+        "summary": "Import Event Brief",
+        "operationId": "import_event_brief_api_compare_sessions_import_brief_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportBriefBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare/sessions/{cid}/items": {
+      "post": {
+        "tags": [
+          "live-compare"
+        ],
+        "summary": "Update Comparison Items",
+        "operationId": "update_comparison_items_api_compare_sessions__cid__items_post",
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareUpdateBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare/sessions/{cid}/destination": {
+      "post": {
+        "tags": [
+          "live-compare"
+        ],
+        "summary": "Set Comparison Destination",
+        "operationId": "set_comparison_destination_api_compare_sessions__cid__destination_post",
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DestinationSelectBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare/sessions/{cid}/refresh": {
+      "post": {
+        "tags": [
+          "live-compare"
+        ],
+        "summary": "Refresh Live Prices",
+        "description": "Concurrently fetch fresh read-only offers outside DB locks, honoring revision & disconnect races.",
+        "operationId": "refresh_live_prices_api_compare_sessions__cid__refresh_post",
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/ucp": {
+      "get": {
+        "summary": "Platform Profile",
+        "operationId": "platform_profile__well_known_ucp_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/specs/mock-payment-handler": {
+      "get": {
+        "summary": "Platform Mock Handler Spec",
+        "operationId": "platform_mock_handler_spec_api_ucp_specs_mock_payment_handler_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/schemas/mock-payment-handler.json": {
+      "get": {
+        "summary": "Platform Mock Handler Schema",
+        "operationId": "platform_mock_handler_schema_api_ucp_schemas_mock_payment_handler_json_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/config": {
+      "get": {
+        "summary": "Ucp Config",
+        "operationId": "ucp_config_api_ucp_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/verification": {
+      "get": {
+        "summary": "Ucp Verification",
+        "operationId": "ucp_verification_api_ucp_verification_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/sessions/{sid}": {
+      "get": {
+        "summary": "Get Ucp Session",
+        "operationId": "get_ucp_session_api_ucp_sessions__sid__get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/sessions/{sid}/discover": {
+      "post": {
+        "summary": "Discover Ucp Merchants",
+        "operationId": "discover_ucp_merchants_api_ucp_sessions__sid__discover_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/DiscoverBody"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/sessions/{sid}/prepare": {
+      "post": {
+        "summary": "Prepare Ucp Checkouts",
+        "operationId": "prepare_ucp_checkouts_api_ucp_sessions__sid__prepare_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrepareBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/sessions/{sid}/refresh": {
+      "post": {
+        "summary": "Refresh Ucp Checkouts",
+        "operationId": "refresh_ucp_checkouts_api_ucp_sessions__sid__refresh_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/sessions/{sid}/approve": {
+      "post": {
+        "summary": "Approve Ucp Checkouts",
+        "operationId": "approve_ucp_checkouts_api_ucp_sessions__sid__approve_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveUcpBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/sessions/{sid}/complete": {
+      "post": {
+        "summary": "Complete Ucp Checkouts",
+        "operationId": "complete_ucp_checkouts_api_ucp_sessions__sid__complete_post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteUcpBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/sessions/{sid}/cancel/{merchant_key}": {
+      "post": {
+        "summary": "Cancel Merchant Checkout",
+        "operationId": "cancel_merchant_checkout_api_ucp_sessions__sid__cancel__merchant_key__post",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          },
+          {
+            "name": "merchant_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchant Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/sessions/{sid}/orders/{merchant_key}/{order_id}": {
+      "get": {
+        "summary": "Proxy Merchant Order Receipt",
+        "description": "Same-origin owner-scoped proxy to a private merchant's simulated order receipt.",
+        "operationId": "proxy_merchant_order_receipt_api_ucp_sessions__sid__orders__merchant_key___order_id__get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          },
+          {
+            "name": "merchant_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchant Key"
+            }
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/sessions/{sid}/continue/{merchant_key}/{cid}": {
+      "get": {
+        "summary": "Proxy Merchant Continuation",
+        "description": "Same-origin owner-scoped proxy to a private merchant's continuation handoff page.",
+        "operationId": "proxy_merchant_continuation_api_ucp_sessions__sid__continue__merchant_key___cid__get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          },
+          {
+            "name": "merchant_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Merchant Key"
+            }
+          },
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Cid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/sessions/{sid}/traces": {
+      "get": {
+        "summary": "Get Ucp Traces",
+        "operationId": "get_ucp_traces_api_ucp_sessions__sid__traces_get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ucp/sessions/{sid}/traces/export": {
+      "get": {
+        "summary": "Export Ucp Traces",
+        "operationId": "export_ucp_traces_api_ucp_sessions__sid__traces_export_get",
+        "parameters": [
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessions/{id}/simulate-scenario": {
+      "post": {
+        "summary": "Simulate Scenario",
+        "description": "Owner-scoped sandbox repricing controls (no workshop token required; never affects real merchants).",
+        "operationId": "simulate_scenario_api_sessions__id__simulate_scenario_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateScenario"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shopify/profile.json": {
+      "get": {
+        "summary": "Shopify Agent Profile",
+        "operationId": "shopify_agent_profile_api_shopify_profile_json_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shopify/config": {
+      "get": {
+        "summary": "Shopify Config",
+        "operationId": "shopify_config_api_shopify_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sample-basket/solve": {
+      "post": {
+        "summary": "Sample Basket Solve",
+        "operationId": "sample_basket_solve_api_sample_basket_solve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SampleBasketRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shopify/search": {
+      "post": {
+        "summary": "Shopify Search",
+        "operationId": "shopify_search_api_shopify_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopifySearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shopify/lookup": {
+      "post": {
+        "summary": "Shopify Lookup",
+        "operationId": "shopify_lookup_api_shopify_lookup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopifyLookupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shopify/product": {
+      "post": {
+        "summary": "Shopify Product",
+        "operationId": "shopify_product_api_shopify_product_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopifyProductRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shopify/compare": {
+      "post": {
+        "summary": "Shopify Compare",
+        "operationId": "shopify_compare_api_shopify_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopifyCompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/config": {
+      "get": {
+        "summary": "Payments Config",
+        "operationId": "payments_config_api_payments_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/razorpay/create-order": {
+      "post": {
+        "summary": "Create Razorpay Order",
+        "operationId": "create_razorpay_order_api_payments_razorpay_create_order_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/razorpay/verify": {
+      "post": {
+        "summary": "Verify Razorpay Payment",
+        "operationId": "verify_razorpay_payment_api_payments_razorpay_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyPaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/razorpay/status/{attempt_id}": {
+      "get": {
+        "summary": "Razorpay Status",
+        "operationId": "razorpay_status_api_payments_razorpay_status__attempt_id__get",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Attempt Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/history": {
+      "get": {
+        "summary": "Payment History",
+        "operationId": "payment_history_api_payments_history_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/receipt/{attempt_id}": {
+      "get": {
+        "summary": "Payment Receipt",
+        "operationId": "payment_receipt_api_payments_receipt__attempt_id__get",
+        "parameters": [
+          {
+            "name": "attempt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Attempt Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/razorpay/webhook": {
+      "post": {
+        "summary": "Razorpay Webhook",
+        "operationId": "razorpay_webhook_api_payments_razorpay_webhook_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test/razorpay": {
+      "get": {
+        "summary": "Local Lab Page",
+        "operationId": "local_lab_page_test_razorpay_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/razorpay/lab/diagnostics": {
+      "get": {
+        "summary": "Local Lab Diagnostics",
+        "operationId": "local_lab_diagnostics_api_payments_razorpay_lab_diagnostics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/razorpay/lab/create-order": {
+      "post": {
+        "summary": "Local Lab Create Order",
+        "operationId": "local_lab_create_order_api_payments_razorpay_lab_create_order_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/payments/razorpay/lab/verify": {
+      "post": {
+        "summary": "Local Lab Verify",
+        "operationId": "local_lab_verify_api_payments_razorpay_lab_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -483,6 +2346,52 @@
           "digest"
         ],
         "title": "Approval"
+      },
+      "ApproveUcpBody": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rev"
+          },
+          "digest": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 16,
+            "title": "Digest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rev",
+          "digest"
+        ],
+        "title": "ApproveUcpBody"
+      },
+      "Body_upload_photo_api_sessions__id__upload_post": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "title": "Rev"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "rev",
+          "file"
+        ],
+        "title": "Body_upload_photo_api_sessions__id__upload_post"
       },
       "Change": {
         "properties": {
@@ -512,6 +2421,118 @@
           "rev"
         ],
         "title": "Change"
+      },
+      "CompareUpdateBody": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rev"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShoppingListItem"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Items"
+          },
+          "prefer_one_store": {
+            "type": "boolean",
+            "title": "Prefer One Store",
+            "default": false
+          },
+          "budget_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000.0,
+                "minimum": 100.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Paise"
+          },
+          "deadline_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1440.0,
+                "minimum": 5.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rev",
+          "items"
+        ],
+        "title": "CompareUpdateBody"
+      },
+      "CompleteUcpBody": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rev"
+          },
+          "digest": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 16,
+            "title": "Digest"
+          },
+          "payment_token": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Payment Token",
+            "default": "success_token"
+          },
+          "merchants": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merchants"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rev",
+          "digest"
+        ],
+        "title": "CompleteUcpBody"
+      },
+      "Confirm": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "title": "Rev"
+          },
+          "fields": {
+            "$ref": "#/components/schemas/Request"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rev",
+          "fields"
+        ],
+        "title": "Confirm"
       },
       "Control": {
         "properties": {
@@ -566,6 +2587,78 @@
         ],
         "title": "Control"
       },
+      "CreateOrderRequest": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 4,
+            "title": "Session Id"
+          },
+          "rev": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rev"
+          },
+          "digest": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 4,
+            "title": "Digest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "rev",
+          "digest"
+        ],
+        "title": "CreateOrderRequest"
+      },
+      "DestinationSelectBody": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rev"
+          },
+          "destinations": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MaskedDestination"
+            },
+            "propertyNames": {
+              "enum": [
+                "instamart",
+                "zepto"
+              ]
+            },
+            "type": "object",
+            "title": "Destinations"
+          },
+          "user_confirmed_same": {
+            "type": "boolean",
+            "title": "User Confirmed Same",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "rev",
+          "destinations"
+        ],
+        "title": "DestinationSelectBody"
+      },
+      "DiscoverBody": {
+        "properties": {
+          "force_refresh": {
+            "type": "boolean",
+            "title": "Force Refresh",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "DiscoverBody"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -578,6 +2671,172 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "ImportBriefBody": {
+        "properties": {
+          "sandbox_session_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Sandbox Session Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sandbox_session_id"
+        ],
+        "title": "ImportBriefBody"
+      },
+      "LabVerifyRequest": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 6,
+            "title": "Order Id"
+          },
+          "razorpay_payment_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 6,
+            "title": "Razorpay Payment Id"
+          },
+          "razorpay_order_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 6,
+            "title": "Razorpay Order Id"
+          },
+          "razorpay_signature": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 10,
+            "title": "Razorpay Signature"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "razorpay_payment_id",
+          "razorpay_order_id",
+          "razorpay_signature"
+        ],
+        "title": "LabVerifyRequest"
+      },
+      "MaskedDestination": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "instamart",
+              "zepto"
+            ],
+            "title": "Provider"
+          },
+          "address_id": {
+            "type": "string",
+            "title": "Address Id"
+          },
+          "masked_label": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Masked Label"
+          },
+          "locality": {
+            "type": "string",
+            "title": "Locality",
+            "default": ""
+          },
+          "city": {
+            "type": "string",
+            "title": "City",
+            "default": ""
+          },
+          "pin_code": {
+            "type": "string",
+            "title": "Pin Code",
+            "default": ""
+          },
+          "geo_fingerprint": {
+            "type": "string",
+            "title": "Geo Fingerprint",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "address_id",
+          "masked_label"
+        ],
+        "title": "MaskedDestination"
+      },
+      "OAuthCompleteBody": {
+        "properties": {
+          "tx_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Tx Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tx_id"
+        ],
+        "title": "OAuthCompleteBody"
+      },
+      "PrepareBody": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rev"
+          },
+          "buyer": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buyer"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rev"
+        ],
+        "title": "PrepareBody"
+      },
+      "RefreshBody": {
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rev"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rev"
+        ],
+        "title": "RefreshBody"
       },
       "Request": {
         "properties": {
@@ -628,6 +2887,422 @@
         ],
         "title": "Request"
       },
+      "SampleBasketRequest": {
+        "properties": {
+          "quantities": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Quantities"
+          },
+          "locked_stores": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Locked Stores"
+          },
+          "prefer_single_store": {
+            "type": "boolean",
+            "title": "Prefer Single Store",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "SampleBasketRequest"
+      },
+      "ShopifyCompareItem": {
+        "properties": {
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Query"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "default": 1
+          },
+          "locked_offer_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked Offer Id"
+          },
+          "include_alternatives": {
+            "type": "boolean",
+            "title": "Include Alternatives",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "ShopifyCompareItem"
+      },
+      "ShopifyCompareRequest": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ShopifyCompareItem"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Items"
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 2,
+            "minLength": 2,
+            "title": "Country",
+            "default": "IN"
+          },
+          "postal_code": {
+            "type": "string",
+            "maxLength": 12,
+            "title": "Postal Code",
+            "default": "110001"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency",
+            "default": "INR"
+          },
+          "ships_from_india": {
+            "type": "boolean",
+            "title": "Ships From India",
+            "default": true
+          },
+          "prefer_single_store": {
+            "type": "boolean",
+            "title": "Prefer Single Store",
+            "default": false
+          },
+          "refresh": {
+            "type": "boolean",
+            "title": "Refresh",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "ShopifyCompareRequest"
+      },
+      "ShopifyLookupRequest": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Ids"
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 2,
+            "minLength": 2,
+            "title": "Country",
+            "default": "IN"
+          },
+          "postal_code": {
+            "type": "string",
+            "maxLength": 12,
+            "title": "Postal Code",
+            "default": "110001"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency",
+            "default": "INR"
+          },
+          "ships_from_india": {
+            "type": "boolean",
+            "title": "Ships From India",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "ids"
+        ],
+        "title": "ShopifyLookupRequest"
+      },
+      "ShopifyProductRequest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 2,
+            "minLength": 2,
+            "title": "Country",
+            "default": "IN"
+          },
+          "postal_code": {
+            "type": "string",
+            "maxLength": 12,
+            "title": "Postal Code",
+            "default": "110001"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency",
+            "default": "INR"
+          },
+          "ships_from_india": {
+            "type": "boolean",
+            "title": "Ships From India",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "ShopifyProductRequest"
+      },
+      "ShopifySearchRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 2,
+            "title": "Query"
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 2,
+            "minLength": 2,
+            "title": "Country",
+            "default": "IN"
+          },
+          "postal_code": {
+            "type": "string",
+            "maxLength": 12,
+            "title": "Postal Code",
+            "default": "110001"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency",
+            "default": "INR"
+          },
+          "ships_from_india": {
+            "type": "boolean",
+            "title": "Ships From India",
+            "default": true
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 15.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 10
+          },
+          "refresh": {
+            "type": "boolean",
+            "title": "Refresh",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "ShopifySearchRequest"
+      },
+      "ShoppingListItem": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Query",
+            "default": ""
+          },
+          "brand": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Brand",
+            "default": ""
+          },
+          "acceptable_brands": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Acceptable Brands"
+          },
+          "allow_brand_substitution": {
+            "type": "boolean",
+            "title": "Allow Brand Substitution",
+            "default": false
+          },
+          "variant": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Variant",
+            "default": ""
+          },
+          "allow_variant_substitution": {
+            "type": "boolean",
+            "title": "Allow Variant Substitution",
+            "default": false
+          },
+          "dietary": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dietary"
+          },
+          "required_amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Amount"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "kg",
+              "ml",
+              "L",
+              "count"
+            ],
+            "title": "Unit",
+            "default": "count"
+          },
+          "required_packs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 500.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Packs"
+          },
+          "require_sealed_pack": {
+            "type": "boolean",
+            "title": "Require Sealed Pack",
+            "default": false
+          },
+          "require_individual_servings": {
+            "type": "boolean",
+            "title": "Require Individual Servings",
+            "default": false
+          },
+          "locked_offer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked Offer Id"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "name"
+        ],
+        "title": "ShoppingListItem"
+      },
+      "SimulateScenario": {
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "price_increase",
+              "price_drop",
+              "out_of_stock",
+              "delivery_delay",
+              "reoptimize",
+              "reset"
+            ],
+            "title": "Scenario"
+          },
+          "rev": {
+            "type": "integer",
+            "title": "Rev"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario",
+          "rev"
+        ],
+        "title": "SimulateScenario"
+      },
       "ValidationError": {
         "properties": {
           "loc": {
@@ -667,6 +3342,75 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VerifyPaymentRequest": {
+        "properties": {
+          "attempt_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 4,
+            "title": "Attempt Id"
+          },
+          "outcome": {
+            "type": "string",
+            "pattern": "^(success|failed|cancelled)$",
+            "title": "Outcome",
+            "default": "success"
+          },
+          "razorpay_payment_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Razorpay Payment Id"
+          },
+          "razorpay_order_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Razorpay Order Id"
+          },
+          "razorpay_signature": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Razorpay Signature"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt_id"
+        ],
+        "title": "VerifyPaymentRequest"
       }
     }
   }

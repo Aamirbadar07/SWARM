@@ -1,5 +1,7 @@
 # Interview preparation
 
+> Historical project document. For current features and setup see the [release guide](../README.md).
+
 For Md Aamir Badar, B.Tech Electrical Engineering, IERT. Every statement below matches the code and the measured results in this repository. Do not add users, deployments or business impact: none exist.
 
 ## GitHub

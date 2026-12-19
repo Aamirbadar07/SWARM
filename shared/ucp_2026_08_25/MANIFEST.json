@@ -1,0 +1,443 @@
+{
+  "ucp_release": "2026-08-25",
+  "source_base": "https://ucp.dev/2026-08-25/",
+  "artifact_count": 87,
+  "artifacts": {
+    "schemas/capability.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/capability.json",
+      "bytes": 2307,
+      "sha256": "f5b24affb8f8e2c184e97d70d07d685018f8275ef562517a2f94bdfb45af59bc"
+    },
+    "schemas/common/types/actions.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/actions.json",
+      "bytes": 1543,
+      "sha256": "d3f12f12f9c7358e60474df882e188095abe0d0c936276576de4a906bbe9ced3"
+    },
+    "schemas/common/types/amount.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/amount.json",
+      "bytes": 421,
+      "sha256": "cc39a25f0668f8a03575d39719930870a09be2b1e567c57792172cb9feaaaa8a"
+    },
+    "schemas/common/types/available_payment_instrument.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/available_payment_instrument.json",
+      "bytes": 967,
+      "sha256": "727eb9ccb07d675a748ca9443f1e762e46295f6e600239cad861aaefdf5c2e21"
+    },
+    "schemas/common/types/constraint_expression.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/constraint_expression.json",
+      "bytes": 1994,
+      "sha256": "391a12ca209af5b1ae60b2e036ed26cd856bf39ad7fdc9a5273ffdc1adb475f0"
+    },
+    "schemas/common/types/context.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/context.json",
+      "bytes": 4712,
+      "sha256": "d59030afaa05758537ff4592da6df88efcbce3aaba20da1aa9b7551ae6a59de9"
+    },
+    "schemas/common/types/description.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/description.json",
+      "bytes": 761,
+      "sha256": "f4cadff07bf74bbe0eda74126c6c43a49af6120b15785c0cf28368bc264c69b5"
+    },
+    "schemas/common/types/error_code.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/error_code.json",
+      "bytes": 591,
+      "sha256": "46a51d93367c9569997fd0d72f9469c6809881646c4f39046c21377bc1c73590"
+    },
+    "schemas/common/types/error_response.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/error_response.json",
+      "bytes": 1041,
+      "sha256": "d5687b63dc586f483e77f70f65023faa140d90700d25f86fca1fe354f44088cf"
+    },
+    "schemas/common/types/info_code.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/info_code.json",
+      "bytes": 490,
+      "sha256": "3a441bbdc9a682d5ecdd1cd834c4cfb8be744d6d11f5629be97d65fc457c88e9"
+    },
+    "schemas/common/types/link.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/link.json",
+      "bytes": 1161,
+      "sha256": "988a43ba9c9d7bb8fcd8a7fbd6d251697c80a7b2716c89cc458b11e1a95ca299"
+    },
+    "schemas/common/types/locality.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/locality.json",
+      "bytes": 872,
+      "sha256": "87956b9b0ed100cb83ac6add3fbf98d8bf75d973d53b24bfa5c01144dd709f35"
+    },
+    "schemas/common/types/location_summary.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/location_summary.json",
+      "bytes": 842,
+      "sha256": "555fe8a17b19c67525f171f3a52d4faeb36e8742246fd33e064961f0373fedc0"
+    },
+    "schemas/common/types/measure.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/measure.json",
+      "bytes": 729,
+      "sha256": "9cda8a3665bc4941e6ed28d196e3d194766ea781441ae6ffc08d49b1f094ca70"
+    },
+    "schemas/common/types/media.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/media.json",
+      "bytes": 4127,
+      "sha256": "a6457d0d64ad8cb6add8cc962790668b171d1606ed02a8434b047596f9db16ca"
+    },
+    "schemas/common/types/media_external_video.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/media_external_video.json",
+      "bytes": 626,
+      "sha256": "c32fe285a6be8af9ed762eb4d1b1c72e97524a4cf456c7d6bcffb29d555683ad"
+    },
+    "schemas/common/types/media_image.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/media_image.json",
+      "bytes": 574,
+      "sha256": "3c8db3ed7faa0d59c94376d3fd988d02b4961e3a8a12d14429879d20d716dbe4"
+    },
+    "schemas/common/types/media_model_3d.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/media_model_3d.json",
+      "bytes": 652,
+      "sha256": "a87e8881f1509b0b8088968d7108ee07bbc423f8deb64d60a8edcae491cf4104"
+    },
+    "schemas/common/types/media_source.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/media_source.json",
+      "bytes": 2014,
+      "sha256": "29b6c5d7aab3bc3a54d984133d50a1ce60ff2ca056f5922379add5bdd52aab2d"
+    },
+    "schemas/common/types/media_video.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/media_video.json",
+      "bytes": 794,
+      "sha256": "b4dff8f6d274d83508edeaf32d8a6945c86a12e3a9a6e735ceee212a26ca8203"
+    },
+    "schemas/common/types/message.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/message.json",
+      "bytes": 552,
+      "sha256": "d687736e4e640b97412aecb0307dcd2129f345d438583caa4b64baf0db7a1c4d"
+    },
+    "schemas/common/types/message_error.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/message_error.json",
+      "bytes": 1789,
+      "sha256": "5064e30795fed51883bd15fabc994e70dc9f0dc5486079eee82bf2ce57246dc8"
+    },
+    "schemas/common/types/message_info.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/message_info.json",
+      "bytes": 917,
+      "sha256": "b4d06bef89cf59e7c3453b8df5a20dcb43f0ef2cc4533debe8bb32963fb747ac"
+    },
+    "schemas/common/types/message_warning.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/message_warning.json",
+      "bytes": 1671,
+      "sha256": "8cdac84048804dda2c1b258baff8dd6791cafbaff14036f054ebec08309a811f"
+    },
+    "schemas/common/types/pagination.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/pagination.json",
+      "bytes": 1937,
+      "sha256": "6e9074326ced8f6ebba5cffd7a8306742be4c1c0697e84faa38c505964ef8b71"
+    },
+    "schemas/common/types/payment.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/payment.json",
+      "bytes": 707,
+      "sha256": "bac878a17c48ecc22afd4e9e49a8969aa81a4de9bd85922800f8029063d3ecb5"
+    },
+    "schemas/common/types/payment_credential.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/payment_credential.json",
+      "bytes": 558,
+      "sha256": "7f7cec212da07561c2c5227e817f8468baa10ab148c429408f38ace0852a6343"
+    },
+    "schemas/common/types/payment_instrument.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/payment_instrument.json",
+      "bytes": 2317,
+      "sha256": "e79f681f7df81a53f4a205f2651ed045368368315547b916e07dc91c37f29be8"
+    },
+    "schemas/common/types/policy.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/policy.json",
+      "bytes": 2687,
+      "sha256": "524892967695f945f7b2aa6d85c1123631a357215997a900380529214ad14c28"
+    },
+    "schemas/common/types/postal_address.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/postal_address.json",
+      "bytes": 1796,
+      "sha256": "c71fd6dcca7cc7998a221e77a5010ae08cd55b88c19d196184c3e93b6b116d8c"
+    },
+    "schemas/common/types/price.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/price.json",
+      "bytes": 628,
+      "sha256": "727fcf560bf0bb597a9dbb347538cabaa92c8eb724ea7fd5179e1444be3fafb1"
+    },
+    "schemas/common/types/price_filter.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/price_filter.json",
+      "bytes": 997,
+      "sha256": "c407dac9c4c22a1d344bcc5d51dee9a512cc1ee7e6df7ffa3b695dac82387be6"
+    },
+    "schemas/common/types/price_range.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/price_range.json",
+      "bytes": 707,
+      "sha256": "ddf0be753e982f3efe7189e9afea0ede32b63f33c163670a6bf40577c230c444"
+    },
+    "schemas/common/types/quantity_unit.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/quantity_unit.json",
+      "bytes": 1321,
+      "sha256": "f28ca0d2e06a1b39fff7cc1ed715f9b32c484a2a727d4e61facc58b39f240858"
+    },
+    "schemas/common/types/request_constraints.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/request_constraints.json",
+      "bytes": 1783,
+      "sha256": "24f1ef592b5707629dfdecbf55670a60c7769ceef80eec58fa709dd4f7e24f58"
+    },
+    "schemas/common/types/reverse_domain_name.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/reverse_domain_name.json",
+      "bytes": 1290,
+      "sha256": "b520a5ed76d1c34f9aeaa662b1797f5dc25c5a2f1331a01215337b86869a3834"
+    },
+    "schemas/common/types/signals.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/signals.json",
+      "bytes": 1101,
+      "sha256": "fd2fc6a4dbfa6006bcfe5404e1a96ef5e3c53121aaa67a586402cb328e727162"
+    },
+    "schemas/common/types/signed_amount.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/signed_amount.json",
+      "bytes": 560,
+      "sha256": "965728e0da5c6b10ee36258beb7f682978d3511a99332b04957fd67df6b0b50f"
+    },
+    "schemas/common/types/total.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/total.json",
+      "bytes": 1703,
+      "sha256": "539b68969cfdfb2471a539eb516ee131a8b4c96a001e4e2b1d8df4954d28fb02"
+    },
+    "schemas/common/types/totals.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/totals.json",
+      "bytes": 2589,
+      "sha256": "dbfad84113d905a44de04eaaa710a764e213f7a760db77fe6e07de89f256436e"
+    },
+    "schemas/common/types/unit.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/unit.json",
+      "bytes": 1991,
+      "sha256": "af7d376ecae774df655ee3b6bdb15fc928d950fff4bc0ecbda5e3e0605cad109"
+    },
+    "schemas/common/types/warning_code.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/common/types/warning_code.json",
+      "bytes": 517,
+      "sha256": "48e5d8bf8be92be6276b06922ea0808d9d39d3a436024d73b53852a0e43ba952"
+    },
+    "schemas/payment_handler.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/payment_handler.json",
+      "bytes": 1998,
+      "sha256": "1f37f95945e3f8233c338dcf91954b55762a3ca0d23a8b2f9bf1115de40cc5cb"
+    },
+    "schemas/profile.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/profile.json",
+      "bytes": 8215,
+      "sha256": "9c4ff5304a61da2b161407a5da069bfd94d8a6972f927babec75b840a1293fcf"
+    },
+    "schemas/service.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/service.json",
+      "bytes": 4841,
+      "sha256": "35ee281591d245719890e7574800366d8dcdcfa0a94e86c6fe224f70e8904aec"
+    },
+    "schemas/shopping/cart.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/cart.json",
+      "bytes": 4996,
+      "sha256": "c57432533081462e93635de4a96bfa74a74481d3eab7f989243088a4f351f702"
+    },
+    "schemas/shopping/catalog_lookup.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/catalog_lookup.json",
+      "bytes": 8735,
+      "sha256": "3a3d2315e16bc791848fc98c4455f1af12754e696df360904790ab82894eb907"
+    },
+    "schemas/shopping/catalog_search.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/catalog_search.json",
+      "bytes": 2703,
+      "sha256": "4109c9debbbe8b62d1da60a725761104ba1026d9d90e9acab9c558caf55fa9ab"
+    },
+    "schemas/shopping/checkout.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/checkout.json",
+      "bytes": 4866,
+      "sha256": "a0a8c800d523b2c1bf0758993b69d3828228722b26daacc9589e29e5f5945079"
+    },
+    "schemas/shopping/fulfillment.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/fulfillment.json",
+      "bytes": 14945,
+      "sha256": "3788597755d502ec4f59fb93af41c3cb895bb8e04f576487a9f9e447837d6343"
+    },
+    "schemas/shopping/order.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/order.json",
+      "bytes": 4231,
+      "sha256": "75765521495d697365dc2a7978322eba4dfabb82459e11d6c74da82da90cb778"
+    },
+    "schemas/shopping/types/adjustment.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/adjustment.json",
+      "bytes": 2998,
+      "sha256": "621489a182eb9535f192dfac51343a550eb9868fe934ca363dd2642c9ef92273"
+    },
+    "schemas/shopping/types/attribution.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/attribution.json",
+      "bytes": 632,
+      "sha256": "4d75dee81a9b9d344a32b6300afe1de45b72dfe69548746e237635a26890a1b5"
+    },
+    "schemas/shopping/types/availability.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/availability.json",
+      "bytes": 652,
+      "sha256": "949c71de44bf2c66d241cbd17d3a94f6b60e7e54e89b01b8491b19b05d9a1efe"
+    },
+    "schemas/shopping/types/business_fulfillment_config.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/business_fulfillment_config.json",
+      "bytes": 1398,
+      "sha256": "ed03318951e3e2c0c86db1947c21994b36bef8b224f40664545d7b93643ac27c"
+    },
+    "schemas/shopping/types/buyer.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/buyer.json",
+      "bytes": 607,
+      "sha256": "46314b9c2fe6b2669e52815dc061d2a095334f6d1f7758675ea9e6d3f35c7a94"
+    },
+    "schemas/shopping/types/category.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/category.json",
+      "bytes": 597,
+      "sha256": "6a2b43bb7e8abd93760751fe6abac4620579d76966555ebaa55d852209110a77"
+    },
+    "schemas/shopping/types/detail_option_value.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/detail_option_value.json",
+      "bytes": 827,
+      "sha256": "4cf4209dd3f6082e11a77f59216463f5f605656ea5146021d9a092577a8d6c3b"
+    },
+    "schemas/shopping/types/expectation.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/expectation.json",
+      "bytes": 2004,
+      "sha256": "f0b4b5070413149f44fede4ecd37f8d5ea49e7e6d7cc63710dc0972704e6bc3c"
+    },
+    "schemas/shopping/types/fulfillment.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/fulfillment.json",
+      "bytes": 773,
+      "sha256": "1b4afb7fadfa717631529899943e56f6f6e00091444cf623f4baf5911b327d93"
+    },
+    "schemas/shopping/types/fulfillment_available_method.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/fulfillment_available_method.json",
+      "bytes": 1264,
+      "sha256": "169b265e4ceee824a8f4c974fed58b1cc56977b9be95e2666b1a09801a011d56"
+    },
+    "schemas/shopping/types/fulfillment_destination.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/fulfillment_destination.json",
+      "bytes": 1507,
+      "sha256": "ef7f9c6c1ed173bcebac860b68cbaec4ac1aba85f00581615f8d0aa569066554"
+    },
+    "schemas/shopping/types/fulfillment_destination_filter.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/fulfillment_destination_filter.json",
+      "bytes": 943,
+      "sha256": "ecca6870246a3cdbaa131619f159316998fcd061bf97eaad169717e9b1c89bec"
+    },
+    "schemas/shopping/types/fulfillment_event.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/fulfillment_event.json",
+      "bytes": 2401,
+      "sha256": "3a33332f1e89336b0d681611b8c0cceb0da029ceb174902bdad05d33234bf4d8"
+    },
+    "schemas/shopping/types/fulfillment_group.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/fulfillment_group.json",
+      "bytes": 1259,
+      "sha256": "58d2c71ae407b4477dd27aece95948eb2aa42ca261b28c5f38f907c24a9561c7"
+    },
+    "schemas/shopping/types/fulfillment_method.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/fulfillment_method.json",
+      "bytes": 3315,
+      "sha256": "0be79a8be80813429c8dc6c0eada868f032fb39dd5b1379200c6d6b497790ab7"
+    },
+    "schemas/shopping/types/fulfillment_option.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/fulfillment_option.json",
+      "bytes": 1443,
+      "sha256": "80d5cdaab78c4ac4d40a3d20520a2ed3928a0a9704262cd876f95cda17714775"
+    },
+    "schemas/shopping/types/fulfillment_option_base.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/fulfillment_option_base.json",
+      "bytes": 1176,
+      "sha256": "25223492426dcaeaa9b256ad1e5ac6f1eb7d8f63a4da24fab3fb0e68d20b8d10"
+    },
+    "schemas/shopping/types/input_correlation.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/input_correlation.json",
+      "bytes": 939,
+      "sha256": "2a4face64aca7f796a9e03b921bed3c27cc099a4b2ccc1d82e4645620f3535cc"
+    },
+    "schemas/shopping/types/item.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/item.json",
+      "bytes": 2683,
+      "sha256": "da5908c96126325bd6aadf8eb9ca5aba0500c0f30eb68e3c919d796e03f4c674"
+    },
+    "schemas/shopping/types/line_item.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/line_item.json",
+      "bytes": 1510,
+      "sha256": "3a9c7bac63c736a847ccc704bf947de7f681c260803f0f6d1aae8453aa684ab7"
+    },
+    "schemas/shopping/types/location_destination.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/location_destination.json",
+      "bytes": 843,
+      "sha256": "2bae54f890c365ae8d6cbeb6ad9fc443fe5a7e44fa7fcbaa771cdf97e135eda4"
+    },
+    "schemas/shopping/types/option_value.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/option_value.json",
+      "bytes": 651,
+      "sha256": "e999b7d1ac31a3f5215e24e657f53cbdf9ff0e1ddf1c2db0860d391fb9e70e10"
+    },
+    "schemas/shopping/types/order_confirmation.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/order_confirmation.json",
+      "bytes": 750,
+      "sha256": "f07b288c9d2dd76adaecab3d21bf6bbd699f6240463da1302b40ba4be2ef2499"
+    },
+    "schemas/shopping/types/order_line_item.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/order_line_item.json",
+      "bytes": 2426,
+      "sha256": "308058722a429af3fdac0ede88c0227c23cf798497d605bbcea044a85e71fee2"
+    },
+    "schemas/shopping/types/platform_fulfillment_config.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/platform_fulfillment_config.json",
+      "bytes": 445,
+      "sha256": "0c5fbd1953be5e11b03f247959a668a636ba814960ffc9b92e34a6d2d04ca3fd"
+    },
+    "schemas/shopping/types/product.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/product.json",
+      "bytes": 2857,
+      "sha256": "9c9ebf6664e8d1105a37f69a951e1af3b666404cac3f4599b176f5efa31d4924"
+    },
+    "schemas/shopping/types/product_option.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/product_option.json",
+      "bytes": 674,
+      "sha256": "afcfb1f0661ebb1b0bbdcea4d5b37edc9c95ca3a890458a7415ceb839bce301b"
+    },
+    "schemas/shopping/types/rating.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/rating.json",
+      "bytes": 864,
+      "sha256": "4fcdc1f2ff54b201fb2a5d65b09ff718fdeee6f01ed1fa4ea41eb2e028d678db"
+    },
+    "schemas/shopping/types/search_filters.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/search_filters.json",
+      "bytes": 892,
+      "sha256": "341f939400f37f771b7d11c8cc1514a87d86541690db1a93273035bdeb206710"
+    },
+    "schemas/shopping/types/selected_option.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/selected_option.json",
+      "bytes": 767,
+      "sha256": "04783a4dd4d5beafb6a0e057dc7f4889693027ba6c7317fa6cf491ef9f601db1"
+    },
+    "schemas/shopping/types/shipping_destination.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/shipping_destination.json",
+      "bytes": 839,
+      "sha256": "e95cb56f149c5ec3113c44aaa97ffef4e442aedaf58ca821153b1e4bc034ab68"
+    },
+    "schemas/shopping/types/unit_price.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/unit_price.json",
+      "bytes": 2263,
+      "sha256": "3a3c0824011f2e55801d3b27c4a2ff0868c3f1e3c8d16fa5dd27ad4995765c51"
+    },
+    "schemas/shopping/types/variant.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/shopping/types/variant.json",
+      "bytes": 4909,
+      "sha256": "d2cb14c107f30094c32fe989986aab63f8b9313b1362f77312569ecb739a2e54"
+    },
+    "schemas/transports/embedded_config.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/transports/embedded_config.json",
+      "bytes": 993,
+      "sha256": "a35560a5131b0bb89ac0e231afb64f2a5fed4557064a937aaa585fc1237543cc"
+    },
+    "schemas/ucp.json": {
+      "url": "https://ucp.dev/2026-08-25/schemas/ucp.json",
+      "bytes": 13822,
+      "sha256": "6d9ff98e0e7677525b4467a0f164fd3dbedcabe9c50d75bcdcd5ea6dc82c38d8"
+    },
+    "services/shopping/rest.openapi.json": {
+      "url": "https://ucp.dev/2026-08-25/services/shopping/rest.openapi.json",
+      "bytes": 40175,
+      "sha256": "5d1e001fecedf70c106c3dcc2535a52e0369f195d33dd3b28e97d10be472dde2"
+    }
+  },
+  "missing_optional_refs": {}
+}

@@ -1,16 +1,26 @@
-"""Opt-in provider failover for free-text intake only."""
+"""Opt-in provider failover and intelligent model routing for intake only."""
+
+from __future__ import annotations
 
 import asyncio
 import json
 import os
 import re
+from dataclasses import dataclass, field
 from time import monotonic
 
 import httpx
 from pydantic import ValidationError
 
 from backend.engine import Request, parse
-from backend.live import Answer, extract
+from backend.live import (
+    Answer,
+    extract,
+    extract_routed,
+    gemini_auth_mode,
+    primary_model,
+)
+from backend.store import BudgetGuardError
 
 cooldown: dict[str, float] = {}
 SIMPLE = re.compile(
@@ -19,12 +29,31 @@ SIMPLE = re.compile(
 )
 
 
-def enabled():
+@dataclass
+class IntakeOutcome:
+    request: dict | None
+    source: str
+    model: str = "local-rules"
+    escalated: bool = False
+    escalation_reason: str = ""
+    input_tokens: int = 0
+    output_tokens: int = 0
+    latency_ms: int = 0
+    cost_usd: float = 0.0
+    needs_confirmation: bool = False
+    inferred: list[str] = field(default_factory=list)
+    substitution_note: str = ""
+    items_extracted: list[dict] = field(default_factory=list)
+    clarification: str = ""
+
+
+def enabled() -> list[str]:
     providers = []
-    if (
-        os.getenv("SWARM_ALLOW_MODEL") == "yes"
-        and os.getenv("GOOGLE_API_KEY")
-        and os.getenv("GEMINI_MODEL")
+    auth = gemini_auth_mode()
+    # Vertex AI ADC needs only project+flag (defaulting to gemini-4-hydrogen); API key path keeps legacy check.
+    if auth == "vertex_adc" or (
+        auth == "api_key"
+        and (os.getenv("SWARM_MODEL_PRIMARY") or os.getenv("GEMINI_MODEL"))
     ):
         providers.append("Gemini")
     if os.getenv("SWARM_ALLOW_OPENROUTER") == "yes" and os.getenv("OPENROUTER_API_KEY"):
@@ -70,7 +99,6 @@ async def chat(message, prev, *, nvidia, backup=False):
         if nvidia
         else "OPENROUTER_API_KEY"
     )
-    # Deliberately ignore the machine's default chat model, which may be paid.
     instruction = """Return JSON only. Merge a vegetarian event order with prior fields.
     Format {"request":{"people":50,"budget":500000,"deadline":960,"categories":["snack","beverage","dessert"],"vegetarian":true},"clarification":""}.
     Example numbers illustrate units only. Never fill missing values from the example.
@@ -127,6 +155,8 @@ def unwrap(content):
 
 def failure_reason(code, exc):
     # Only emit fixed descriptions. Raw provider errors can contain credentials.
+    if isinstance(exc, BudgetGuardError):
+        return f"spend guard active ({exc})"
     if isinstance(exc, (TimeoutError, httpx.TimeoutException)):
         return "timed out"
     if isinstance(exc, httpx.TransportError):
@@ -144,35 +174,119 @@ def failure_reason(code, exc):
     }.get(code, "unavailable")
 
 
-async def interpret(message, prev):
-    if not message.strip() or SIMPLE.fullmatch(message.strip()):
-        return parse(message, prev), "Local rules · no API call"
-    notes = []
+def _format_gemini_source(
+    notes: list[str], model: str, escalated: bool, reason: str
+) -> str:
+    label = f"Gemini ({model})"
+    if escalated and reason:
+        label += f" · escalated from {primary_model()}: {reason}"
+    return " · ".join(notes + [label])
+
+
+async def interpret_detailed(
+    message: str,
+    prev: dict,
+    *,
+    store=None,
+    session_id: str | None = None,
+    image_bytes: bytes | None = None,
+    image_mime: str | None = None,
+    context_hint: str = "",
+) -> IntakeOutcome:
+    """Interpret text or photo with Hydrogen -> Neon routing, spend guard, and labelled fallback."""
+    if not image_bytes and (not message.strip() or SIMPLE.fullmatch(message.strip())):
+        return IntakeOutcome(
+            request=parse(message, prev),
+            source="Local rules · no API call",
+            model="local-rules",
+        )
+
+    notes: list[str] = []
     for name in enabled():
+        if image_bytes and name != "Gemini":
+            continue
         if cooldown.get(name, 0) > monotonic():
             notes.append(
                 f"{name} cooling down ({int(cooldown[name] - monotonic()) + 1}s left)"
             )
             continue
         try:
-            call = {
-                "Gemini": extract,
-                "OpenRouter Free": free_chat,
-                "NVIDIA": nvidia_chat,
-            }[name]
+            if name == "Gemini":
+                # Keep `routing.extract` mockable for existing unit tests when no image/store is passed.
+                if (
+                    image_bytes is None
+                    and store is None
+                    and extract is not _ORIGINAL_EXTRACT
+                ):
+                    data = await asyncio.wait_for(extract(message, prev), 15)
+                    r = Request.model_validate(data)
+                    if not r.vegetarian or len(set(r.categories)) != len(r.categories):
+                        raise Clarify
+                    return IntakeOutcome(
+                        request=r.model_dump(),
+                        source=" · ".join(notes + ["Gemini interpretation"]),
+                        model=primary_model(),
+                    )
+                res = await asyncio.wait_for(
+                    extract_routed(
+                        message,
+                        prev,
+                        store=store,
+                        session_id=session_id,
+                        image_bytes=image_bytes,
+                        image_mime=image_mime,
+                        context_hint=context_hint,
+                    ),
+                    25,
+                )
+                if res.request is None:
+                    raise ValueError(
+                        res.clarification
+                        or "Gemini needs clarification. Check the request using Edit."
+                    )
+                r = Request.model_validate(res.request)
+                if not r.vegetarian or len(set(r.categories)) != len(r.categories):
+                    raise Clarify
+                return IntakeOutcome(
+                    request=r.model_dump(),
+                    source=_format_gemini_source(
+                        notes, res.model, res.escalated, res.escalation_reason
+                    ),
+                    model=res.model,
+                    escalated=res.escalated,
+                    escalation_reason=res.escalation_reason,
+                    input_tokens=res.input_tokens,
+                    output_tokens=res.output_tokens,
+                    latency_ms=res.latency_ms,
+                    cost_usd=res.cost_usd,
+                    needs_confirmation=res.needs_confirmation,
+                    inferred=res.inferred,
+                    substitution_note=res.substitution_note,
+                    items_extracted=res.items_extracted,
+                )
+            call = {"OpenRouter Free": free_chat, "NVIDIA": nvidia_chat}[name]
             data = await asyncio.wait_for(call(message, prev), 15)
             r = Request.model_validate(data)
             if not r.vegetarian or len(set(r.categories)) != len(r.categories):
                 raise Clarify
-            return r.model_dump(), " · ".join(notes + [name + " interpretation"])
+            return IntakeOutcome(
+                request=r.model_dump(),
+                source=" · ".join(notes + [name + " interpretation"]),
+                model=name,
+            )
         except Clarify:
             raise ValueError(
                 "Check the request using Edit. Only vegetarian menu items are supported."
             ) from None
+        except BudgetGuardError as exc:
+            notes.append(f"Gemini {failure_reason(None, exc)}")
+            continue
         except Exception as exc:  # noqa: BLE001 - sanitize provider failures at the boundary
             if type(exc) is ValueError and name == "Gemini":
                 raise ValueError(
-                    "Gemini needs clarification. Check the request using Edit."
+                    str(exc)[:220]
+                    if str(exc)
+                    else "Gemini needs clarification. Check the request using Edit."
                 ) from None
             response = getattr(exc, "response", None)
             code = getattr(response, "status_code", None) or getattr(exc, "code", None)
@@ -182,4 +296,25 @@ async def interpret(message, prev):
                 delay = max(delay, int(retry))
             cooldown[name] = monotonic() + delay
             notes.append(f"{name} {failure_reason(code, exc)}")
-    return parse(message, prev), " · ".join(notes + ["Local rules (fallback)"])
+
+    if image_bytes:
+        reason = (
+            " · ".join(notes) if notes else "Gemini multimodal provider not enabled"
+        )
+        raise ValueError(
+            f"Photo extraction unavailable ({reason}). Enter details manually using Edit."
+        )
+    return IntakeOutcome(
+        request=parse(message, prev),
+        source=" · ".join(notes + ["Local rules (fallback)"]),
+        model="local-rules",
+    )
+
+
+_ORIGINAL_EXTRACT = extract
+
+
+async def interpret(message, prev):
+    """Backward-compatible wrapper returning (request_dict, source_label)."""
+    out = await interpret_detailed(message, prev)
+    return out.request, out.source

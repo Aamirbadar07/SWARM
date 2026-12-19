@@ -1,0 +1,127 @@
+steps:
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "-f"
+      - "infrastructure/Dockerfile"
+      - "-t"
+      - "${_IMAGE}"
+      - "."
+  - name: "gcr.io/cloud-builders/docker"
+    entrypoint: "bash"
+    args:
+      - "-ceu"
+      - |
+        docker run --rm \
+          -e SWARM_DEPLOYED=1 \
+          -e SWARM_UCP_ENABLED=1 \
+          -e SWARM_UCP_INSPECTOR=1 \
+          -e SWARM_LIVE_COMPARE=0 \
+          -e SWARM_INSTAMART_ENABLED=0 \
+          -e SWARM_ZEPTO_ENABLED=0 \
+          "${_IMAGE}" python -c '
+        import json, os, pathlib
+        assert os.getuid() == 65532, f"Expected uid 65532, got {os.getuid()}"
+        root = pathlib.Path("/app")
+        manifest = json.loads((root / "shared/ucp_2026_08_25/MANIFEST.json").read_text())
+        assert manifest["artifact_count"] == 87, manifest["artifact_count"]
+        assert (root / "shared/ucp/checkout.json").is_file()
+        ev = json.loads((root / "shared/ucp_verification_evidence.json").read_text())
+        assert ev.get("ucp_version") == "2026-08-25"
+        assert (root / "frontend/out/index.html").is_file()
+        forbidden = [".env", "swarm.db", "docs", "qa_report"]
+        for name in forbidden:
+            assert not (root / name).exists(), f"Forbidden path in image: {name}"
+        assert not list(root.rglob("*.pem")), "PEM file leaked into image"
+        assert not list(root.rglob("*.key")), "KEY file leaked into image"
+        # Verify deployed merchant fails closed without signing key & disables /testing/control
+        from fastapi.testclient import TestClient
+        from merchants.ucp_server import create_ucp_merchant_app, build_deployed_merchant_app
+        from backend.ucp_signing import SigningIdentity
+        try:
+            os.environ["SWARM_STORE"] = "sqlite"
+            os.environ["SWARM_UCP_MERCHANT"] = "A"
+            os.environ["SWARM_UCP_MERCHANT_ORIGIN"] = "https://merchant-a.example.run.app"
+            os.environ["SWARM_UCP_TRUSTED_PLATFORM_ORIGINS"] = "https://platform.example.run.app"
+            os.environ.pop("SWARM_UCP_SIGNING_KEY_PEM", None)
+            build_deployed_merchant_app()
+            raise AssertionError("Expected missing signing key error")
+        except RuntimeError:
+            pass
+        m_app = create_ucp_merchant_app(
+            "A",
+            public_base_url="https://merchant-a.example.run.app",
+            deployed=True,
+            store_kind="sqlite",
+            identity=SigningIdentity(),
+            trusted_platform_origins={"https://platform.example.run.app"},
+        )
+        mc = TestClient(m_app)
+        assert mc.post("/testing/control", json={"reset": True}).status_code == 404
+        assert mc.get("/health").status_code == 200
+        assert mc.get("/api/health").status_code == 200
+        # Verify deployed platform config rejects localhost/http/duplicates and keeps live compare OFF
+        os.environ["SWARM_UCP_PLATFORM_ORIGIN"] = "https://platform.example.run.app"
+        os.environ["SWARM_UCP_MERCHANT_A_URL"] = "http://127.0.0.1:8801"
+        os.environ["SWARM_UCP_MERCHANT_B_URL"] = "https://merchant-b.example.run.app"
+        os.environ["SWARM_UCP_MERCHANT_C_URL"] = "https://merchant-c.example.run.app"
+        from backend.ucp_api import validate_deployed_ucp_config
+        try:
+            validate_deployed_ucp_config()
+            raise AssertionError("Expected loopback HTTP rejection")
+        except ValueError:
+            pass
+        # Check live provider routes fail closed (provide ephemeral signing key only for import smoke)
+        from fastapi import FastAPI
+        from sqlalchemy import create_engine
+        from sqlalchemy.pool import StaticPool
+        from backend.live_api import create_live_router
+        from backend.live_store import LiveSqlStore
+        from backend.mcp_providers import LiveProviderService
+        from backend.store import SqlStore
+        eng = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        tmp_s = SqlStore("sqlite:///:memory:")
+        tmp_s.engine = eng
+        tmp_l = LiveSqlStore(eng)
+        tmp_app = FastAPI()
+        tmp_app.include_router(create_live_router(live_store=tmp_l, sandbox_store=tmp_s, provider_service=LiveProviderService()))
+        pc = TestClient(tmp_app)
+        assert pc.post("/api/compare/sessions").status_code == 404
+        assert pc.post("/api/compare/oauth/instamart/start").status_code == 404
+        assert pc.post("/api/compare/oauth/zepto/start").status_code == 404
+        # Check Shopify profile, default-OFF gate, and sample grocery math
+        from backend.shopify_api import create_shopify_router
+        os.environ["SWARM_SHOPIFY_SEARCH"] = "0"
+        os.environ["SWARM_SHOPIFY_COMPARE"] = "0"
+        sh_app = FastAPI()
+        sh_app.include_router(create_shopify_router())
+        sc = TestClient(sh_app)
+        assert sc.get("/api/shopify/profile.json").status_code == 200
+        assert sc.post("/api/shopify/search", json={"query": "Nutella 350g"}).status_code == 404
+        assert sc.post("/api/shopify/compare", json={"items": [{"query": "Nutella 350g"}]}).status_code == 404
+        s1 = sc.post("/api/sample-basket/solve", json={"quantities": {"milk": 1, "bread": 1, "chips": 1, "cola": 1}}).json()["comparison"]
+        s3 = sc.post("/api/sample-basket/solve", json={"quantities": {"milk": 3, "bread": 3, "chips": 3, "cola": 3}}).json()["comparison"]
+        assert s1["recommended"]["total_paise"] == 15000 and s1["split_plan"]["total_paise"] == 15600
+        assert s3["recommended"]["total_paise"] == 40800 and s3["single_store_baseline"]["total_paise"] == 42000
+        # Check Razorpay Test Mode & local lab fail closed when disabled / deployed
+        from backend.payment_api import create_payment_router
+        from backend.payment_store import PaymentSqlStore
+        from backend.ucp_store import UcpSqlStore
+        os.environ["SWARM_RAZORPAY_TEST_ENABLED"] = "0"
+        os.environ["SWARM_RAZORPAY_LIVE_ENABLED"] = "0"
+        rz_app = FastAPI()
+        rz_app.include_router(create_payment_router(payment_store=PaymentSqlStore(eng), ucp_store=UcpSqlStore(eng), sandbox_store=tmp_s))
+        rc = TestClient(rz_app)
+        assert rc.get("/test/razorpay").status_code == 404
+        assert rc.get("/api/payments/config").status_code == 200
+        assert rc.get("/api/payments/config").json()["razorpay_test_enabled"] is False
+        assert rc.get("/api/payments/config").json()["razorpay_live_enabled"] is False
+        assert rc.post("/api/payments/razorpay/create-order", json={"session_id": "s123", "rev": 1, "digest": "d123"}).status_code == 404
+        print("CONTAINER_LINUX_SMOKE_PASS")
+        '
+images:
+  - "${_IMAGE}"
+substitutions:
+  _IMAGE: "asia-south1-docker.pkg.dev/${PROJECT_ID}/swarm-repo/swarm:latest"
+options:
+  logging: CLOUD_LOGGING_ONLY

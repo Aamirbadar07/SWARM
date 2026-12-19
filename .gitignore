@@ -17,3 +17,17 @@ test-results/
 .runtime/
 .ruff_cache/
 dist/
+*.key
+*.p12
+*.pfx
+*.zip
+*.webm
+*.mp4
+*.har
+qa_report/
+rehearsal_*/
+release_*/
+SWARM_FINAL_HACKATHON_DEMO/
+infra/rollback-manifest*.json
+docs/RAZORPAY_*REPORT.md
+docs/screenshots/*.png

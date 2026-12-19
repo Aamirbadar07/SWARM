@@ -1,4 +1,6 @@
 # SWARM | Portable master build prompt
+
+> Historical project document. For current features and setup see the [release guide](../README.md).
 Revision 1 • 18 December 2026 • Owner Md Aamir Badar
 
 You are the coding agent with responsibility for engineering, product design, testing, debugging and documentation. Start implementing SWARM now in the open workspace. This document is the complete brief. No previous chat, external repository or other product is required. Read through END OF BUILD PROMPT before editing. Do not stop at a plan or scaffold. Work through the phases, run the app, test the user journeys, fix defects and leave reproducible instructions. Use your actual tools. If you have only chat access, say exactly which workspace access is missing.

@@ -1,4 +1,6 @@
-# API reference
+# Planner API reference
+
+For the full set of routes see the [OpenAPI document](../shared/openapi.json). The [UCP guide](UCP.md) covers checkout. The optional [Shopify](../backend/shopify_api.py) and [Test Mode](../backend/payment_api.py) routers are separate from the planner API. Interactive docs are local only.
 
 Base URL `http://127.0.0.1:8765`. JSON in and out, money in integer **paise** (₹1 = 100), times in **minutes after midnight IST**. Live OpenAPI UI at `/docs`. The committed contract is `shared/openapi.json`, which `test_openapi_contract_is_current` keeps in sync.
 

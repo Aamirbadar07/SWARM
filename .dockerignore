@@ -6,6 +6,9 @@
 !shared/
 !shared/ucp/
 !shared/ucp/*.json
+!shared/ucp_2026_08_25/
+!shared/ucp_2026_08_25/**
+!shared/ucp_verification_evidence.json
 !frontend/
 !frontend/app/
 !frontend/app/*

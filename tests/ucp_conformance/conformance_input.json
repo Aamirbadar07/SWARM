@@ -1,0 +1,33 @@
+{
+  "ucp_version": "2026-08-25",
+  "required_capabilities": [
+    "dev.ucp.shopping.checkout",
+    "dev.ucp.shopping.fulfillment"
+  ],
+  "currency": "INR",
+  "items": [
+    {
+      "id": "A-S",
+      "title": "Vegetable samosa",
+      "price": 2400
+    },
+    {
+      "id": "A-B",
+      "title": "Lime cooler",
+      "price": 3200
+    },
+    {
+      "id": "A-D",
+      "title": "Eggless brownie",
+      "price": 4000
+    }
+  ],
+  "out_of_stock_item": {
+    "id": "A-OOS",
+    "title": "Seasonal Tasting Platter (Sold Out)"
+  },
+  "non_existent_item": {
+    "id": "non_existent_sku_999",
+    "title": "Non-existent Item"
+  }
+}

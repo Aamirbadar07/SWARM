@@ -1,5 +1,12 @@
 # Changelog
 
+## Delhi NCR hackathon release · 19 December 2026
+
+- Added Gemini 4 and ADK intake, image review, Firestore persistence and Cloud Run builds.
+- Added live Shopify comparison, sandbox UCP checkout and an operator-only Razorpay Test Mode flow.
+- Preserved simulated price changes across merchant discovery and corrected desktop and mobile layout issues.
+- Added regression cases and browser checks for three merchants, six Inspector tabs and catalog outages.
+
 ## 1.1.0 — 18 December 2026 (engineering audit)
 
 ### Fixed

@@ -1,0 +1,18 @@
+{
+  "test_fixtures": {
+    "valid_item": {
+      "sku": "A-S",
+      "expected_price": 24.0,
+      "quantity": 1
+    }
+  },
+  "shipping_locations": {
+    "domestic_destination": {
+      "street": "100 Sandbox Plaza",
+      "city": "Bengaluru",
+      "state": "KA",
+      "postal_code": "560001",
+      "country": "IN"
+    }
+  }
+}
